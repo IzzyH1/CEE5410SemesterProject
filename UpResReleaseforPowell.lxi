@@ -1,0 +1,32 @@
+B 3 C o m p i l a t i o n
+B 116 Equation Listing    SOLVE lowflowHP Using LP From line 100
+D 119 HPObj
+D 124 LBObj
+D 129 ResMassBalance
+D 140 InitResMassBalance
+D 149 LPMassBalance
+D 160 InitLPMassBalance
+D 165 MinSTREQ
+D 176 MaxPREQ
+B 188 Column Listing      SOLVE lowflowHP Using LP From line 100
+E 191 PR
+E 216 SP
+E 235 STR
+E 257 TotalHP
+E 264 TotalLBShort
+B 272 Range Statistics    SOLVE lowflowHP Using LP From line 100
+B 283 Model Statistics    SOLVE lowflowHP Using LP From line 100
+B 296 Solution Report     SOLVE lowflowHP Using LP From line 100
+F 329 HPObj
+F 330 LBObj
+F 335 ResMassBalance
+F 373 InitResMassBalance
+F 381 LPMassBalance
+F 397 InitLPMassBalance
+F 403 MinSTREQ
+F 456 MaxPREQ
+G 509 PR
+G 562 SP
+G 615 STR
+G 670 TotalHP
+G 671 TotalLBShort

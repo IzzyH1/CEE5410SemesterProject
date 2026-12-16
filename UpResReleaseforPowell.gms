@@ -36,34 +36,71 @@ LakePowell    400000   350000  250000  477000  518000  871000  1451000 3525000 4
 
 
 PARAMETERS
-    inflow(res,t,scenario) unregulated inflow occuring monthly in all scenarios (acft)
-        /low low_inflow(res,t), high high_inflow(res,t)/ 
-    initstorage(res) initial storage of each reservoir based on storage as of 11-30-2026 (acft)
-        /FlamingGorge 2360000, Navajo 1500000, BlueMesa 196000, LakePowell 6540000/
-    
+*   inflow(res,t,scenario) unregulated inflow occuring monthly in all scenarios (acft)
+*       /low low_inflow(res,t), high high_inflow(res,t)/ 
+    initstorage(res) initial storage of each reservoir based on storage as of 08-31-2026 (acft)
+        /FlamingGorge 2580000, Navajo 807000, BlueMesa 178000, LakePowell 5140000/
+    evaprate(res) evaporation rate of each reservoir approximated by dividing 2024 consumptive uses and losses evap by 12 (acft per month)
+        /FlamingGorge 6411, Navajo 676, BlueMesa 2010, LakePowell 22560/
+    powerrate(res) rate of power generated per water released through turbines (MWhr per acft)
+        /FlamingGorge 0.376, Navajo 0.369, BlueMesa 0.256, LakePowell 0.437/
+    minSTR(res) minimum allowed storage of each reservoir- minimum power storage *1.1 (Navajo is based on NIIP elevation) (acft)
+        /FlamingGorge 193012, Navajo 662000, BlueMesa 88046, LakePowell 3830076/
+    maxPR(res) maximum monthly power release for each reservoir (acft)
+        /FlamingGorge 295793, Navajo 3327, BlueMesa 247104, LakePowell 2212700/;
 
-$onText
-
-
-$onText
-Table res_properties defines reservoir properties
-            Hydropower conversion       
-reservoirs
-$offText
+Scalars
+    LBDelivery desired annual release from Lake Powell (acft) /7480000/;
 
 
 
-
-*3. Define the decision variables
 VARIABLES
-   X(l,t)  Flow or storage in network at location l at time t (volume)
-   FBen(f)   Total benefits at location f ($)
-   TotalBen    Total benefits across all locations ($)
+*Decision Variables    
+    PR(res,t) Power Release through each reservoir each month (acft)
+    SP(res,t) Spill Release through each reservoir each month (acft)
 
-Positive Variables X;
+*State Variables    
+    STR(res,t) Storage of each reservoir each month
+
+*Objective function values
+    TotalHP total hydropower generated across all reservoirs all year (MWhr)
+    TotalLBShort volume of water shortage in the lower basin at the end of the year (acft)
+
+Positive Variables PR(res,t), SP(res,t), STR(res,t);
 
 *4. Define the equations
 EQUATIONS
+*Objective functions
+HPObj hydropower objective function 
+LBObj lowerbasin water delivery objective function
+
+*Hydropower constraints
+ResMassBalance(res,t) mass balance equation for reservoirs
+InitResMassBalance(res,t) mass balance equation for first month
+LPMassBalance(t) mass balance equation for LP that includes upper reservoir releases
+InitLPMassBalance(t) mass balance equation for LP for first month
+MinSTREQ(res,t) minimum storage constraint equation for all reservoirs
+MaxPREQ(res,t) constraint equation on power release volumes based on turbine capacity
+;
+
+
+HPObj..      TotalHP =E= Sum((res,t), powerrate(res)*PR(res,t));
+LBObj..      TotalLBShort =E= LBDelivery - Sum(t, PR("LakePowell", t) + SP("LakePowell", t));
+
+ResMassBalance(res,t)$(ord(res)<=3 and ord(t) > 1)..    STR(res,t) - STR(res, t-1) =E= low_inflow(res,t) - PR(res,t)- SP(res,t) - evaprate(res); 
+InitResMassBalance(res,t)$(ord(res)<=3 and ord(t) = 1)..    STR(res,t) - initstorage(res) =E= low_inflow(res,t) - PR(res,t)- SP(res,t) - evaprate(res);
+LPMassBalance(t)$(ord(t) > 1)..      STR("LakePowell",t) - STR("LakePowell",t-1) =E= low_inflow("LakePowell",t) - PR("LakePowell",t) - SP("LakePowell",t) - evaprate("LakePowell") + sum(res$(ord(res) <= 3), PR(res,t) + SP(res,t));         
+InitLPMassBalance(t)$(ord(t) = 1)..      STR("LakePowell",t) - initstorage("LakePowell") =E= low_inflow("LakePowell",t) - PR("LakePowell",t) - SP("LakePowell",t) - evaprate("LakePowell") + sum(res$(ord(res) <= 3), PR(res,t) + SP(res,t));
+
+MinSTREQ(res,t)..           STR(res,t) =G= minSTR(res);
+MaxPREQ(res,t)..            PR(res,t) =L= maxPR(res);
+
+Model lowflowHP cuurently only acccounts for hydropower and the low flow scenario /ALL/;
+
+Solve lowflowHP USING LP Maximizing TotalHP;
+
+
+
 
 
 

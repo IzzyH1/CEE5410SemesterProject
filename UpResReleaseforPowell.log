@@ -1,0 +1,71 @@
+
+--- Job UpResReleaseforPowell.gms Start 12/16/26 16:41:07 54.4.0 9a60ae27 WEX-WEI x86 64bit/MS Windows
+--- Applying:
+    C:\GAMS\54\gmsprmNT.txt
+--- GAMS Parameters defined
+    Input "C:\Users\isabe\OneDrive\Desktop\Systems Analysis\CEE5410SemesterProject\UpResReleaseforPowell.gms"
+    PageSize 0
+    ScrDir "C:\Users\isabe\OneDrive\Desktop\Systems Analysis\CEE5410SemesterProject\225a\"
+    SysDir C:\GAMS\54\
+    LogOption 3
+    AppendLog 1
+    ErrMsg 1
+    ErrorLog 99
+    IDE 1
+    LstTitleLeftAligned 1
+Licensee: Course License                                 G260818+0003Ac-GEN
+          Utah State University                                     DCE5615
+          225a\gamslice.dat
+          1d9a2824-f32d-4897
+          node:89659105 mem:16 cores:12 ipport:57200 v:2                   
+          Course license for use within the course and related course work
+          The time-limited license stops working on : Jun 14, 2027
+System information: 12 physical cores and 16 Gb physical memory detected
+GAMS 54.4.0   Copyright (C) 1987-2026 GAMS Development. All rights reserved
+--- Starting compilation
+--- UpResReleaseforPowell.gms(107) 3 Mb
+--- Starting execution: elapsed 0:00:00.043
+--- Generating LP model lowflowHP
+--- UpResReleaseforPowell.gms(100) 4 Mb
+---   146 rows  146 columns  430 non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 3.327E+03, 7.480E+06] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA] - Zero values observed as well
+--- Matrix    [min, max] : [ 2.560E-01, 1.000E+00]
+--- Executing CPLEX (Solvelink=2): elapsed 0:00:00.770
+
+IBM ILOG CPLEX   54.4.0 9a60ae27 Sep 9, 2026           WEI x86 64bit/MS Window
+
+*** This solver runs with a community license.
+--- GMO setup time: 0.00s
+--- GMO memory 0.53 Mb (peak 0.53 Mb)
+--- Dictionary memory 0.00 Mb
+--- Cplex 22.1.2.0 link memory 0.00 Mb (peak 0.02 Mb)
+--- Starting Cplex
+
+Version identifier: 22.1.2.0 | 2024-11-25 | 0edbb82fd
+CPXPARAM_Advance                                 0
+CPXPARAM_MIP_Display                             4
+CPXPARAM_MIP_Pool_Capacity                       0
+CPXPARAM_Preprocessing_QCPDuals                  0
+CPXPARAM_MIP_Tolerances_AbsMIPGap                0
+Tried aggregator 1 time.
+LP Presolve eliminated 97 rows and 9 columns.
+Aggregator did 2 substitutions.
+Reduced LP has 46 rows, 135 columns, and 247 nonzeros.
+Presolve time = 0.02 sec. (0.13 ticks)
+Initializing dual steep norms . . .
+
+Iteration log . . .
+Iteration:     1   Dual objective     =      13678531.300000
+
+--- LP status (1): optimal.
+--- Cplex Time: 0.05sec (det. 0.35 ticks)
+
+
+Optimal solution found
+Objective:      5139278.650000
+
+--- Reading solution for model lowflowHP
+*** Status: Normal completion
+--- Job UpResReleaseforPowell.gms Stop 12/16/26 16:41:09 elapsed 0:00:01.856

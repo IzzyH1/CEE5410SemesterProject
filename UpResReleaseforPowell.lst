@@ -1,0 +1,693 @@
+GAMS 54.4.0  9a60ae27 Sep 9, 2026           WEX-WEI x86 64bit/MS Windows - 12/16/26 16:41:07 Page 1
+G e n e r a l   A l g e b r a i c   M o d e l i n g   S y s t e m
+C o m p i l a t i o n
+
+
+      CEE 6410 Fall 2026
+       
+      Problem Description:
+       
+       
+      Isabel I. Hinton, Madison Wilcox
+      Date
+      isabel.hinton@usu.edu, a02407759@usu.edu
+  11   
+  12  *1. Define the sets
+  13  SETS res reservoirs /FlamingGorge, Navajo, BlueMesa, LakePowell/
+  14       t months /1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12/
+  15   
+  16  * model will be run with each scenario
+  17      scenario inflow scenario /low, high/;
+  18   
+  19   
+  20  *2. Define the input data
+  21   
+  22  Table low_inflow(res,t) unregulated inflow occuring monthly in low scenario (acft)
+  23                  1       2       3       4       5       6       7       8       9       10      11      12
+  24  FlamingGorge   35000    39000   29000   11000   13000   32000   42000   68000   147000  79000   23000   17000
+  25  Navajo         50000    31000   21000   9000    11000   34000   63000   103000  76000   13000   10000   12000
+  26  BlueMesa       29000    20000   16000   7000    7000    12000   26000   96000   117000  42000   23000   15000
+  27  LakePowell     400000   350000  250000  104000  113000  190000  316000  768000  993000  316000  135000  135000;
+  28   
+  29  Table high_inflow(res,t) unregulated inflow occuring monthly in high scenario (acft)
+  30                 1       2       3       4       5       6       7       8       9       10      11      12
+  31  FlamingGorge  35000    39000   29000   53000   63000   152000  203000  324000  700000  375000  112000  81000
+  32  Navajo        50000    31000   21000   46000   55000   171000  319000  524000  387000  68000   52000   59000
+  33  BlueMesa      29000    20000   16000   26000   24000   45000   95000   353000  430000  155000  83000   55000
+  34  LakePowell    400000   350000  250000  477000  518000  871000  1451000 3525000 4562000 1451000 622000  622000;
+  35   
+  36   
+  37   
+  38  PARAMETERS
+  39  *   inflow(res,t,scenario) unregulated inflow occuring monthly in all scenarios (acft)
+  40  *       /low low_inflow(res,t), high high_inflow(res,t)/
+  41      initstorage(res) initial storage of each reservoir based on storage as of 08-31-2026 (acft)
+  42          /FlamingGorge 2580000, Navajo 807000, BlueMesa 178000, LakePowell 5140000/
+  43      evaprate(res) evaporation rate of each reservoir approximated by dividing 2024 consumptive uses and losses evap by 12 (acft per month)
+  44          /FlamingGorge 6411, Navajo 676, BlueMesa 2010, LakePowell 22560/
+  45      powerrate(res) rate of power generated per water released through turbines (MWhr per acft)
+  46          /FlamingGorge 0.376, Navajo 0.369, BlueMesa 0.256, LakePowell 0.437/
+  47      minSTR(res) minimum allowed storage of each reservoir- minimum power storage *1.1 (Navajo is based on NIIP elevation) (acft)
+  48          /FlamingGorge 193012, Navajo 662000, BlueMesa 88046, LakePowell 3830076/
+  49      maxPR(res) maximum monthly power release for each reservoir (acft)
+  50          /FlamingGorge 295793, Navajo 3327, BlueMesa 247104, LakePowell 2212700/;
+  51   
+  52  Scalars
+  53      LBDelivery desired annual release from Lake Powell (acft) /7480000/;
+  54   
+  55   
+  56   
+  57  VARIABLES
+  58  *Decision Variables
+  59      PR(res,t) Power Release through each reservoir each month (acft)
+  60      SP(res,t) Spill Release through each reservoir each month (acft)
+  61   
+  62  *State Variables
+  63      STR(res,t) Storage of each reservoir each month
+  64   
+  65  *Objective function values
+  66      TotalHP total hydropower generated across all reservoirs all year (MWhr)
+  67      TotalLBShort volume of water shortage in the lower basin at the end of the year (acft)
+  68   
+  69  Positive Variables PR(res,t), SP(res,t), STR(res,t);
+  70   
+  71  *4. Define the equations
+  72  EQUATIONS
+  73  *Objective functions
+  74  HPObj hydropower objective function
+  75  LBObj lowerbasin water delivery objective function
+  76   
+  77  *Hydropower constraints
+  78  ResMassBalance(res,t) mass balance equation for reservoirs
+  79  InitResMassBalance(res,t) mass balance equation for first month
+  80  LPMassBalance(t) mass balance equation for LP that includes upper reservoir releases
+  81  InitLPMassBalance(t) mass balance equation for LP for first month
+  82  MinSTREQ(res,t) minimum storage constraint equation for all reservoirs
+  83  MaxPREQ(res,t) constraint equation on power release volumes based on turbine capacity
+  84  ;
+  85   
+  86   
+  87  HPObj..      TotalHP =E= Sum((res,t), powerrate(res)*PR(res,t));
+  88  LBObj..      TotalLBShort =E= LBDelivery - Sum(t, PR("LakePowell", t) + SP("LakePowell", t));
+  89   
+  90  ResMassBalance(res,t)$(ord(res)<=3 and ord(t) > 1)..    STR(res,t) - STR(res, t-1) =E= low_inflow(res,t) - PR(res,t)- SP(res,t) - evaprate(res);
+  91  InitResMassBalance(res,t)$(ord(res)<=3 and ord(t) = 1)..    STR(res,t) - initstorage(res) =E= low_inflow(res,t) - PR(res,t)- SP(res,t) - evaprate(res);
+  92  LPMassBalance(t)$(ord(t) > 1)..      STR("LakePowell",t) - STR("LakePowell",t-1) =E= low_inflow("LakePowell",t) - PR("LakePowell",t) - SP("LakePowell",t) - evaprate("LakePowell") + sum(res$(ord(res) <= 3), PR(res,t) + SP(res,t));
+  93  InitLPMassBalance(t)$(ord(t) = 1)..      STR("LakePowell",t) - initstorage("LakePowell") =E= low_inflow("LakePowell",t) - PR("LakePowell",t) - SP("LakePowell",t) - evaprate("LakePowell") + sum(res$(ord(res) <= 3), PR(res,t) + SP(res,t));
+  94   
+  95  MinSTREQ(res,t)..           STR(res,t) =G= minSTR(res);
+  96  MaxPREQ(res,t)..            PR(res,t) =L= maxPR(res);
+  97   
+  98  Model lowflowHP cuurently only acccounts for hydropower and the low flow scenario /ALL/;
+  99   
+ 100  Solve lowflowHP USING LP Maximizing TotalHP;
+ 101   
+ 102   
+ 103   
+ 104   
+ 105   
+ 106   
+ 107   
+
+
+COMPILATION TIME     =        0.016 SECONDS      3 MB  54.4.0 9a60ae27 WEX-WEI
+GAMS 54.4.0  9a60ae27 Sep 9, 2026           WEX-WEI x86 64bit/MS Windows - 12/16/26 16:41:07 Page 2
+G e n e r a l   A l g e b r a i c   M o d e l i n g   S y s t e m
+Equation Listing    SOLVE lowflowHP Using LP From line 100
+
+
+---- HPObj  =E=  hydropower objective function
+
+HPObj..  - 0.376*PR(FlamingGorge,1) - 0.376*PR(FlamingGorge,2) - 0.376*PR(FlamingGorge,3) - 0.376*PR(FlamingGorge,4) - 0.376*PR(FlamingGorge,5) - 0.376*PR(FlamingGorge,6) - 0.376*PR(FlamingGorge,7) - 0.376*PR(FlamingGorge,8) - 0.376*PR(FlamingGorge,9) - 0.376*PR(FlamingGorge,10) - 0.376*PR(FlamingGorge,11) - 0.376*PR(FlamingGorge,12) - 0.369*PR(Navajo,1) - 0.369*PR(Navajo,2) - 0.369*PR(Navajo,3) - 0.369*PR(Navajo,4) - 0.369*PR(Navajo,5) - 0.369*PR(Navajo,6) - 0.369*PR(Navajo,7) - 0.369*PR(Navajo,8) - 0.369*PR(Navajo,9) - 0.369*PR(Navajo,10) - 0.369*PR(Navajo,11) - 0.369*PR(Navajo,12) - 0.256*PR(BlueMesa,1) - 0.256*PR(BlueMesa,2) - 0.256*PR(BlueMesa,3) - 0.256*PR(BlueMesa,4) - 0.256*PR(BlueMesa,5) - 0.256*PR(BlueMesa,6) - 0.256*PR(BlueMesa,7) - 0.256*PR(BlueMesa,8) - 0.256*PR(BlueMesa,9) - 0.256*PR(BlueMesa,10) - 0.256*PR(BlueMesa,11) - 0.256*PR(BlueMesa,12) - 0.437*PR(LakePowell,1) - 0.437*PR(LakePowell,2) - 0.437*PR(LakePowell,3) - 0.437*PR(LakePowell,4) - 0.437*PR(LakePowell,5) - 0.437*PR(LakePowell,6) - 0.437*PR(LakePowell,7) - 0.437*PR(LakePowell,8) - 0.437*PR(LakePowell,9) - 0.437*PR(LakePowell,10) - 0.437*PR(LakePowell,11) - 0.437*PR(LakePowell,12) + TotalHP =E= 0 ; (LHS = 0)
+     
+
+---- LBObj  =E=  lowerbasin water delivery objective function
+
+LBObj..  PR(LakePowell,1) + PR(LakePowell,2) + PR(LakePowell,3) + PR(LakePowell,4) + PR(LakePowell,5) + PR(LakePowell,6) + PR(LakePowell,7) + PR(LakePowell,8) + PR(LakePowell,9) + PR(LakePowell,10) + PR(LakePowell,11) + PR(LakePowell,12) + SP(LakePowell,1) + SP(LakePowell,2) + SP(LakePowell,3) + SP(LakePowell,4) + SP(LakePowell,5) + SP(LakePowell,6) + SP(LakePowell,7) + SP(LakePowell,8) + SP(LakePowell,9) + SP(LakePowell,10) + SP(LakePowell,11) + SP(LakePowell,12) + TotalLBShort =E= 7480000 ; (LHS = 0, INFES = 7480000 ****)
+     
+
+---- ResMassBalance  =E=  mass balance equation for reservoirs
+
+ResMassBalance(FlamingGorge,2)..  PR(FlamingGorge,2) + SP(FlamingGorge,2) - STR(FlamingGorge,1) + STR(FlamingGorge,2) =E= 32589 ; (LHS = 0, INFES = 32589 ****)
+     
+ResMassBalance(FlamingGorge,3)..  PR(FlamingGorge,3) + SP(FlamingGorge,3) - STR(FlamingGorge,2) + STR(FlamingGorge,3) =E= 22589 ; (LHS = 0, INFES = 22589 ****)
+     
+ResMassBalance(FlamingGorge,4)..  PR(FlamingGorge,4) + SP(FlamingGorge,4) - STR(FlamingGorge,3) + STR(FlamingGorge,4) =E= 4589 ; (LHS = 0, INFES = 4589 ****)
+     
+REMAINING 30 ENTRIES SKIPPED
+
+
+---- InitResMassBalance  =E=  mass balance equation for first month
+
+InitResMassBalance(FlamingGorge,1)..  PR(FlamingGorge,1) + SP(FlamingGorge,1) + STR(FlamingGorge,1) =E= 2608589 ; (LHS = 0, INFES = 2608589 ****)
+     
+InitResMassBalance(Navajo,1)..  PR(Navajo,1) + SP(Navajo,1) + STR(Navajo,1) =E= 856324 ; (LHS = 0, INFES = 856324 ****)
+     
+InitResMassBalance(BlueMesa,1)..  PR(BlueMesa,1) + SP(BlueMesa,1) + STR(BlueMesa,1) =E= 204990 ; (LHS = 0, INFES = 204990 ****)
+     
+
+---- LPMassBalance  =E=  mass balance equation for LP that includes upper reservoir releases
+
+LPMassBalance(2)..  - PR(FlamingGorge,2) - PR(Navajo,2) - PR(BlueMesa,2) + PR(LakePowell,2) - SP(FlamingGorge,2) - SP(Navajo,2) - SP(BlueMesa,2) + SP(LakePowell,2) - STR(LakePowell,1) + STR(LakePowell,2) =E= 327440 ; (LHS = 0, INFES = 327440 ****)
+     
+LPMassBalance(3)..  - PR(FlamingGorge,3) - PR(Navajo,3) - PR(BlueMesa,3) + PR(LakePowell,3) - SP(FlamingGorge,3) - SP(Navajo,3) - SP(BlueMesa,3) + SP(LakePowell,3) - STR(LakePowell,2) + STR(LakePowell,3) =E= 227440 ; (LHS = 0, INFES = 227440 ****)
+     
+LPMassBalance(4)..  - PR(FlamingGorge,4) - PR(Navajo,4) - PR(BlueMesa,4) + PR(LakePowell,4) - SP(FlamingGorge,4) - SP(Navajo,4) - SP(BlueMesa,4) + SP(LakePowell,4) - STR(LakePowell,3) + STR(LakePowell,4) =E= 81440 ; (LHS = 0, INFES = 81440 ****)
+     
+REMAINING 8 ENTRIES SKIPPED
+
+
+---- InitLPMassBalance  =E=  mass balance equation for LP for first month
+
+InitLPMassBalance(1)..  - PR(FlamingGorge,1) - PR(Navajo,1) - PR(BlueMesa,1) + PR(LakePowell,1) - SP(FlamingGorge,1) - SP(Navajo,1) - SP(BlueMesa,1) + SP(LakePowell,1) + STR(LakePowell,1) =E= 5517440 ; (LHS = 0, INFES = 5517440 ****)
+     
+
+---- MinSTREQ  =G=  minimum storage constraint equation for all reservoirs
+
+MinSTREQ(FlamingGorge,1)..  STR(FlamingGorge,1) =G= 193012 ; (LHS = 0, INFES = 193012 ****)
+     
+MinSTREQ(FlamingGorge,2)..  STR(FlamingGorge,2) =G= 193012 ; (LHS = 0, INFES = 193012 ****)
+     
+MinSTREQ(FlamingGorge,3)..  STR(FlamingGorge,3) =G= 193012 ; (LHS = 0, INFES = 193012 ****)
+     
+REMAINING 45 ENTRIES SKIPPED
+
+
+---- MaxPREQ  =L=  constraint equation on power release volumes based on turbine capacity
+
+MaxPREQ(FlamingGorge,1)..  PR(FlamingGorge,1) =L= 295793 ; (LHS = 0)
+     
+MaxPREQ(FlamingGorge,2)..  PR(FlamingGorge,2) =L= 295793 ; (LHS = 0)
+     
+MaxPREQ(FlamingGorge,3)..  PR(FlamingGorge,3) =L= 295793 ; (LHS = 0)
+     
+REMAINING 45 ENTRIES SKIPPED
+
+GAMS 54.4.0  9a60ae27 Sep 9, 2026           WEX-WEI x86 64bit/MS Windows - 12/16/26 16:41:07 Page 3
+G e n e r a l   A l g e b r a i c   M o d e l i n g   S y s t e m
+Column Listing      SOLVE lowflowHP Using LP From line 100
+
+
+---- PR  Power Release through each reservoir each month (acft)
+
+PR(FlamingGorge,1)
+                (.LO, .L, .UP, .M = 0, 0, +INF, 0)
+       -0.376   HPObj
+        1       InitResMassBalance(FlamingGorge,1)
+       -1       InitLPMassBalance(1)
+        1       MaxPREQ(FlamingGorge,1)
+
+PR(FlamingGorge,2)
+                (.LO, .L, .UP, .M = 0, 0, +INF, 0)
+       -0.376   HPObj
+        1       ResMassBalance(FlamingGorge,2)
+       -1       LPMassBalance(2)
+        1       MaxPREQ(FlamingGorge,2)
+
+PR(FlamingGorge,3)
+                (.LO, .L, .UP, .M = 0, 0, +INF, 0)
+       -0.376   HPObj
+        1       ResMassBalance(FlamingGorge,3)
+       -1       LPMassBalance(3)
+        1       MaxPREQ(FlamingGorge,3)
+
+REMAINING 45 ENTRIES SKIPPED
+
+---- SP  Spill Release through each reservoir each month (acft)
+
+SP(FlamingGorge,1)
+                (.LO, .L, .UP, .M = 0, 0, +INF, 0)
+        1       InitResMassBalance(FlamingGorge,1)
+       -1       InitLPMassBalance(1)
+
+SP(FlamingGorge,2)
+                (.LO, .L, .UP, .M = 0, 0, +INF, 0)
+        1       ResMassBalance(FlamingGorge,2)
+       -1       LPMassBalance(2)
+
+SP(FlamingGorge,3)
+                (.LO, .L, .UP, .M = 0, 0, +INF, 0)
+        1       ResMassBalance(FlamingGorge,3)
+       -1       LPMassBalance(3)
+
+REMAINING 45 ENTRIES SKIPPED
+
+---- STR  Storage of each reservoir each month
+
+STR(FlamingGorge,1)
+                (.LO, .L, .UP, .M = 0, 0, +INF, 0)
+       -1       ResMassBalance(FlamingGorge,2)
+        1       InitResMassBalance(FlamingGorge,1)
+        1       MinSTREQ(FlamingGorge,1)
+
+STR(FlamingGorge,2)
+                (.LO, .L, .UP, .M = 0, 0, +INF, 0)
+        1       ResMassBalance(FlamingGorge,2)
+       -1       ResMassBalance(FlamingGorge,3)
+        1       MinSTREQ(FlamingGorge,2)
+
+STR(FlamingGorge,3)
+                (.LO, .L, .UP, .M = 0, 0, +INF, 0)
+        1       ResMassBalance(FlamingGorge,3)
+       -1       ResMassBalance(FlamingGorge,4)
+        1       MinSTREQ(FlamingGorge,3)
+
+REMAINING 45 ENTRIES SKIPPED
+
+---- TotalHP  total hydropower generated across all reservoirs all year (MWhr)
+
+TotalHP
+                (.LO, .L, .UP, .M = -INF, 0, +INF, 0)
+        1       HPObj
+
+
+---- TotalLBShort  volume of water shortage in the lower basin at the end of the year (acft)
+
+TotalLBShort
+                (.LO, .L, .UP, .M = -INF, 0, +INF, 0)
+        1       LBObj
+
+GAMS 54.4.0  9a60ae27 Sep 9, 2026           WEX-WEI x86 64bit/MS Windows - 12/16/26 16:41:07 Page 4
+G e n e r a l   A l g e b r a i c   M o d e l i n g   S y s t e m
+Range Statistics    SOLVE lowflowHP Using LP From line 100
+
+
+RANGE STATISTICS (ABSOLUTE NON-ZERO FINITE VALUES)
+
+RHS       [min, max] : [ 3.327E+03, 7.480E+06] - Zero values observed as well
+Bound     [min, max] : [        NA,        NA] - Zero values observed as well
+Matrix    [min, max] : [ 2.560E-01, 1.000E+00]
+
+GAMS 54.4.0  9a60ae27 Sep 9, 2026           WEX-WEI x86 64bit/MS Windows - 12/16/26 16:41:07 Page 5
+G e n e r a l   A l g e b r a i c   M o d e l i n g   S y s t e m
+Model Statistics    SOLVE lowflowHP Using LP From line 100
+
+
+MODEL STATISTICS
+
+BLOCKS OF EQUATIONS           8     SINGLE EQUATIONS          146
+BLOCKS OF VARIABLES           5     SINGLE VARIABLES          146
+NON ZERO ELEMENTS           430
+
+
+GENERATION TIME      =        0.719 SECONDS      4 MB  54.4.0 9a60ae27 WEX-WEI
+GAMS 54.4.0  9a60ae27 Sep 9, 2026           WEX-WEI x86 64bit/MS Windows - 12/16/26 16:41:07 Page 6
+G e n e r a l   A l g e b r a i c   M o d e l i n g   S y s t e m
+Solution Report     SOLVE lowflowHP Using LP From line 100
+
+
+               S O L V E      S U M M A R Y
+
+     MODEL   lowflowHP           OBJECTIVE  TotalHP
+     TYPE    LP                  DIRECTION  MAXIMIZE
+     SOLVER  CPLEX               FROM LINE  100
+
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** OBJECTIVE VALUE          5139278.6500
+
+ RESOURCE USAGE, LIMIT          0.047 10000000000.000
+ ITERATION COUNT, LIMIT        49    2147483647
+*** This solver runs with a community license.
+--- GMO setup time: 0.00s
+--- GMO memory 0.53 Mb (peak 0.53 Mb)
+--- Dictionary memory 0.00 Mb
+--- Cplex 22.1.2.0 link memory 0.00 Mb (peak 0.02 Mb)
+--- Starting Cplex
+
+
+--- LP status (1): optimal.
+--- Cplex Time: 0.05sec (det. 0.35 ticks)
+
+
+Optimal solution found
+Objective:      5139278.650000
+
+
+                           LOWER          LEVEL          UPPER         MARGINAL
+
+---- EQU HPObj               .              .              .             1.0000      
+---- EQU LBObj        7480000.0000   7480000.0000   7480000.0000         EPS         
+
+  HPObj  hydropower objective function
+  LBObj  lowerbasin water delivery objective function
+
+---- EQU ResMassBalance  mass balance equation for reservoirs
+
+                       LOWER          LEVEL          UPPER         MARGINAL
+
+FlamingGorge.2      32589.0000     32589.0000     32589.0000         0.8130      
+FlamingGorge.3      22589.0000     22589.0000     22589.0000         0.8130      
+FlamingGorge.4       4589.0000      4589.0000      4589.0000         0.8130      
+FlamingGorge.5       6589.0000      6589.0000      6589.0000         0.8130      
+FlamingGorge.6      25589.0000     25589.0000     25589.0000         0.8130      
+FlamingGorge.7      35589.0000     35589.0000     35589.0000         0.8130      
+FlamingGorge.8      61589.0000     61589.0000     61589.0000         0.8130      
+FlamingGorge.9     140589.0000    140589.0000    140589.0000         0.8130      
+FlamingGorge.10     72589.0000     72589.0000     72589.0000         0.8130      
+FlamingGorge.11     16589.0000     16589.0000     16589.0000         0.8130      
+FlamingGorge.12     10589.0000     10589.0000     10589.0000         0.8130      
+Navajo      .2      30324.0000     30324.0000     30324.0000         0.4370      
+Navajo      .3      20324.0000     20324.0000     20324.0000         0.4370      
+Navajo      .4       8324.0000      8324.0000      8324.0000         0.4370      
+Navajo      .5      10324.0000     10324.0000     10324.0000         0.4370      
+Navajo      .6      33324.0000     33324.0000     33324.0000         0.4370      
+Navajo      .7      62324.0000     62324.0000     62324.0000         0.4370      
+Navajo      .8     102324.0000    102324.0000    102324.0000         0.4370      
+Navajo      .9      75324.0000     75324.0000     75324.0000         0.4370      
+Navajo      .10     12324.0000     12324.0000     12324.0000         0.4370      
+Navajo      .11      9324.0000      9324.0000      9324.0000         0.4370      
+Navajo      .12     11324.0000     11324.0000     11324.0000         0.4370      
+BlueMesa    .2      17990.0000     17990.0000     17990.0000         0.6930      
+BlueMesa    .3      13990.0000     13990.0000     13990.0000         0.6930      
+BlueMesa    .4       4990.0000      4990.0000      4990.0000         0.6930      
+BlueMesa    .5       4990.0000      4990.0000      4990.0000         0.6930      
+BlueMesa    .6       9990.0000      9990.0000      9990.0000         0.6930      
+BlueMesa    .7      23990.0000     23990.0000     23990.0000         0.6930      
+BlueMesa    .8      93990.0000     93990.0000     93990.0000         0.6930      
+BlueMesa    .9     114990.0000    114990.0000    114990.0000         0.6930      
+BlueMesa    .10     39990.0000     39990.0000     39990.0000         0.6930      
+BlueMesa    .11     20990.0000     20990.0000     20990.0000         0.6930      
+BlueMesa    .12     12990.0000     12990.0000     12990.0000         0.6930      
+
+---- EQU InitResMassBalance  mass balance equation for first month
+
+                      LOWER          LEVEL          UPPER         MARGINAL
+
+FlamingGorge.1   2608589.0000   2608589.0000   2608589.0000         0.8130      
+Navajo      .1    856324.0000    856324.0000    856324.0000         0.4370      
+BlueMesa    .1    204990.0000    204990.0000    204990.0000         0.6930      
+
+---- EQU LPMassBalance  mass balance equation for LP that includes upper reservoir releases
+
+          LOWER          LEVEL          UPPER         MARGINAL
+
+2     327440.0000    327440.0000    327440.0000         0.4370      
+3     227440.0000    227440.0000    227440.0000         0.4370      
+4      81440.0000     81440.0000     81440.0000         0.4370      
+5      90440.0000     90440.0000     90440.0000         0.4370      
+6     167440.0000    167440.0000    167440.0000         0.4370      
+7     293440.0000    293440.0000    293440.0000         0.4370      
+8     745440.0000    745440.0000    745440.0000         0.4370      
+9     970440.0000    970440.0000    970440.0000         0.4370      
+10    293440.0000    293440.0000    293440.0000         0.4370      
+11    112440.0000    112440.0000    112440.0000         0.4370      
+12    112440.0000    112440.0000    112440.0000         0.4370      
+
+---- EQU InitLPMassBalance  mass balance equation for LP for first month
+
+         LOWER          LEVEL          UPPER         MARGINAL
+
+1   5517440.0000   5517440.0000   5517440.0000         0.4370      
+
+---- EQU MinSTREQ  minimum storage constraint equation for all reservoirs
+
+                       LOWER          LEVEL          UPPER         MARGINAL
+
+FlamingGorge.1     193012.0000   2608589.0000        +INF             .          
+FlamingGorge.2     193012.0000   2641178.0000        +INF             .          
+FlamingGorge.3     193012.0000   2480848.0000        +INF             .          
+FlamingGorge.4     193012.0000   2189644.0000        +INF             .          
+FlamingGorge.5     193012.0000   1900440.0000        +INF             .          
+FlamingGorge.6     193012.0000   1630236.0000        +INF             .          
+FlamingGorge.7     193012.0000   1370032.0000        +INF             .          
+FlamingGorge.8     193012.0000   1135828.0000        +INF             .          
+FlamingGorge.9     193012.0000    980624.0000        +INF             .          
+FlamingGorge.10    193012.0000    757420.0000        +INF             .          
+FlamingGorge.11    193012.0000    478216.0000        +INF             .          
+FlamingGorge.12    193012.0000    193012.0000        +INF           -0.8130      
+Navajo      .1     662000.0000    852997.0000        +INF             .          
+Navajo      .2     662000.0000    662000.0000        +INF            EPS         
+Navajo      .3     662000.0000    662000.0000        +INF            EPS         
+Navajo      .4     662000.0000    662000.0000        +INF            EPS         
+Navajo      .5     662000.0000    662000.0000        +INF            EPS         
+Navajo      .6     662000.0000    662000.0000        +INF            EPS         
+Navajo      .7     662000.0000    662000.0000        +INF            EPS         
+Navajo      .8     662000.0000    662000.0000        +INF            EPS         
+Navajo      .9     662000.0000    662000.0000        +INF            EPS         
+Navajo      .10    662000.0000    662000.0000        +INF            EPS         
+Navajo      .11    662000.0000    667997.0000        +INF             .          
+Navajo      .12    662000.0000    662000.0000        +INF           -0.4370      
+BlueMesa    .1      88046.0000    204990.0000        +INF             .          
+BlueMesa    .2      88046.0000    222980.0000        +INF             .          
+BlueMesa    .3      88046.0000    236970.0000        +INF             .          
+BlueMesa    .4      88046.0000    241960.0000        +INF             .          
+BlueMesa    .5      88046.0000    246950.0000        +INF             .          
+BlueMesa    .6      88046.0000    256940.0000        +INF             .          
+BlueMesa    .7      88046.0000    280930.0000        +INF             .          
+BlueMesa    .8      88046.0000    374920.0000        +INF             .          
+BlueMesa    .9      88046.0000    295160.0000        +INF             .          
+BlueMesa    .10     88046.0000     88046.0000        +INF            EPS         
+BlueMesa    .11     88046.0000     88046.0000        +INF            EPS         
+BlueMesa    .12     88046.0000     88046.0000        +INF           -0.6930      
+LakePowell  .1    3830076.0000   5494015.0000        +INF             .          
+LakePowell  .2    3830076.0000   3830076.0000        +INF            EPS         
+LakePowell  .3    3830076.0000   3830076.0000        +INF            EPS         
+LakePowell  .4    3830076.0000   3830076.0000        +INF            EPS         
+LakePowell  .5    3830076.0000   3830076.0000        +INF            EPS         
+LakePowell  .6    3830076.0000   3830076.0000        +INF            EPS         
+LakePowell  .7    3830076.0000   3830076.0000        +INF            EPS         
+LakePowell  .8    3830076.0000   3830076.0000        +INF            EPS         
+LakePowell  .9    3830076.0000   3830076.0000        +INF            EPS         
+LakePowell  .10   3830076.0000   3830076.0000        +INF            EPS         
+LakePowell  .11   3830076.0000   3830076.0000        +INF            EPS         
+LakePowell  .12   3830076.0000   3830076.0000        +INF           -0.4370      
+
+---- EQU MaxPREQ  constraint equation on power release volumes based on turbine capacity
+
+                       LOWER          LEVEL          UPPER         MARGINAL
+
+FlamingGorge.1         -INF             .        295793.0000          .          
+FlamingGorge.2         -INF             .        295793.0000          .          
+FlamingGorge.3         -INF       182919.0000    295793.0000          .          
+FlamingGorge.4         -INF       295793.0000    295793.0000   5.551115E-17      
+FlamingGorge.5         -INF       295793.0000    295793.0000   5.551115E-17      
+FlamingGorge.6         -INF       295793.0000    295793.0000   5.551115E-17      
+FlamingGorge.7         -INF       295793.0000    295793.0000   5.551115E-17      
+FlamingGorge.8         -INF       295793.0000    295793.0000   5.551115E-17      
+FlamingGorge.9         -INF       295793.0000    295793.0000   5.551115E-17      
+FlamingGorge.10        -INF       295793.0000    295793.0000   5.551115E-17      
+FlamingGorge.11        -INF       295793.0000    295793.0000   5.551115E-17      
+FlamingGorge.12        -INF       295793.0000    295793.0000   5.551115E-17      
+Navajo      .1         -INF         3327.0000      3327.0000         0.3690      
+Navajo      .2         -INF         3327.0000      3327.0000         0.3690      
+Navajo      .3         -INF         3327.0000      3327.0000         0.3690      
+Navajo      .4         -INF         3327.0000      3327.0000         0.3690      
+Navajo      .5         -INF         3327.0000      3327.0000         0.3690      
+Navajo      .6         -INF         3327.0000      3327.0000         0.3690      
+Navajo      .7         -INF         3327.0000      3327.0000         0.3690      
+Navajo      .8         -INF         3327.0000      3327.0000         0.3690      
+Navajo      .9         -INF         3327.0000      3327.0000         0.3690      
+Navajo      .10        -INF         3327.0000      3327.0000         0.3690      
+Navajo      .11        -INF         3327.0000      3327.0000         0.3690      
+Navajo      .12        -INF         3327.0000      3327.0000         0.3690      
+BlueMesa    .1         -INF             .        247104.0000          .          
+BlueMesa    .2         -INF             .        247104.0000          .          
+BlueMesa    .3         -INF             .        247104.0000          .          
+BlueMesa    .4         -INF             .        247104.0000          .          
+BlueMesa    .5         -INF             .        247104.0000          .          
+BlueMesa    .6         -INF             .        247104.0000          .          
+BlueMesa    .7         -INF             .        247104.0000          .          
+BlueMesa    .8         -INF             .        247104.0000          .          
+BlueMesa    .9         -INF       194750.0000    247104.0000          .          
+BlueMesa    .10        -INF       247104.0000    247104.0000   -5.55112E-17      
+BlueMesa    .11        -INF        20990.0000    247104.0000          .          
+BlueMesa    .12        -INF        12990.0000    247104.0000          .          
+LakePowell  .1         -INF        26752.0000   2212700.0000          .          
+LakePowell  .2         -INF      2212700.0000   2212700.0000         EPS         
+LakePowell  .3         -INF       430683.0000   2212700.0000          .          
+LakePowell  .4         -INF       385557.0000   2212700.0000          .          
+LakePowell  .5         -INF       396557.0000   2212700.0000          .          
+LakePowell  .6         -INF       496557.0000   2212700.0000          .          
+LakePowell  .7         -INF       651557.0000   2212700.0000          .          
+LakePowell  .8         -INF      1143557.0000   2212700.0000          .          
+LakePowell  .9         -INF      1536307.0000   2212700.0000          .          
+LakePowell  .10        -INF       848661.0000   2212700.0000          .          
+LakePowell  .11        -INF       432550.0000   2212700.0000          .          
+LakePowell  .12        -INF       438544.0000   2212700.0000          .          
+
+---- VAR PR  Power Release through each reservoir each month (acft)
+
+                       LOWER          LEVEL          UPPER         MARGINAL
+
+FlamingGorge.1           .              .            +INF      5.551115E-17      
+FlamingGorge.2           .              .            +INF      5.551115E-17      
+FlamingGorge.3           .        182919.0000        +INF             .          
+FlamingGorge.4           .        295793.0000        +INF             .          
+FlamingGorge.5           .        295793.0000        +INF             .          
+FlamingGorge.6           .        295793.0000        +INF             .          
+FlamingGorge.7           .        295793.0000        +INF             .          
+FlamingGorge.8           .        295793.0000        +INF             .          
+FlamingGorge.9           .        295793.0000        +INF             .          
+FlamingGorge.10          .        295793.0000        +INF             .          
+FlamingGorge.11          .        295793.0000        +INF             .          
+FlamingGorge.12          .        295793.0000        +INF             .          
+Navajo      .1           .          3327.0000        +INF             .          
+Navajo      .2           .          3327.0000        +INF             .          
+Navajo      .3           .          3327.0000        +INF             .          
+Navajo      .4           .          3327.0000        +INF             .          
+Navajo      .5           .          3327.0000        +INF             .          
+Navajo      .6           .          3327.0000        +INF             .          
+Navajo      .7           .          3327.0000        +INF             .          
+Navajo      .8           .          3327.0000        +INF             .          
+Navajo      .9           .          3327.0000        +INF             .          
+Navajo      .10          .          3327.0000        +INF             .          
+Navajo      .11          .          3327.0000        +INF             .          
+Navajo      .12          .          3327.0000        +INF             .          
+BlueMesa    .1           .              .            +INF      -5.55112E-17      
+BlueMesa    .2           .              .            +INF      -5.55112E-17      
+BlueMesa    .3           .              .            +INF      -5.55112E-17      
+BlueMesa    .4           .              .            +INF      -5.55112E-17      
+BlueMesa    .5           .              .            +INF      -5.55112E-17      
+BlueMesa    .6           .              .            +INF      -5.55112E-17      
+BlueMesa    .7           .              .            +INF      -5.55112E-17      
+BlueMesa    .8           .              .            +INF      -5.55112E-17      
+BlueMesa    .9           .        194750.0000        +INF             .          
+BlueMesa    .10          .        247104.0000        +INF             .          
+BlueMesa    .11          .         20990.0000        +INF             .          
+BlueMesa    .12          .         12990.0000        +INF             .          
+LakePowell  .1           .         26752.0000        +INF             .          
+LakePowell  .2           .       2212700.0000        +INF             .          
+LakePowell  .3           .        430683.0000        +INF             .          
+LakePowell  .4           .        385557.0000        +INF             .          
+LakePowell  .5           .        396557.0000        +INF             .          
+LakePowell  .6           .        496557.0000        +INF             .          
+LakePowell  .7           .        651557.0000        +INF             .          
+LakePowell  .8           .       1143557.0000        +INF             .          
+LakePowell  .9           .       1536307.0000        +INF             .          
+LakePowell  .10          .        848661.0000        +INF             .          
+LakePowell  .11          .        432550.0000        +INF             .          
+LakePowell  .12          .        438544.0000        +INF             .          
+
+---- VAR SP  Spill Release through each reservoir each month (acft)
+
+                       LOWER          LEVEL          UPPER         MARGINAL
+
+FlamingGorge.1           .              .            +INF           -0.3760      
+FlamingGorge.2           .              .            +INF           -0.3760      
+FlamingGorge.3           .              .            +INF           -0.3760      
+FlamingGorge.4           .              .            +INF           -0.3760      
+FlamingGorge.5           .              .            +INF           -0.3760      
+FlamingGorge.6           .              .            +INF           -0.3760      
+FlamingGorge.7           .              .            +INF           -0.3760      
+FlamingGorge.8           .              .            +INF           -0.3760      
+FlamingGorge.9           .              .            +INF           -0.3760      
+FlamingGorge.10          .              .            +INF           -0.3760      
+FlamingGorge.11          .              .            +INF           -0.3760      
+FlamingGorge.12          .              .            +INF           -0.3760      
+Navajo      .1           .              .            +INF            EPS         
+Navajo      .2           .        217994.0000        +INF             .          
+Navajo      .3           .         16997.0000        +INF             .          
+Navajo      .4           .          4997.0000        +INF             .          
+Navajo      .5           .          6997.0000        +INF             .          
+Navajo      .6           .         29997.0000        +INF             .          
+Navajo      .7           .         58997.0000        +INF             .          
+Navajo      .8           .         98997.0000        +INF             .          
+Navajo      .9           .         71997.0000        +INF             .          
+Navajo      .10          .          8997.0000        +INF             .          
+Navajo      .11          .              .            +INF            EPS         
+Navajo      .12          .         13994.0000        +INF             .          
+BlueMesa    .1           .              .            +INF           -0.2560      
+BlueMesa    .2           .              .            +INF           -0.2560      
+BlueMesa    .3           .              .            +INF           -0.2560      
+BlueMesa    .4           .              .            +INF           -0.2560      
+BlueMesa    .5           .              .            +INF           -0.2560      
+BlueMesa    .6           .              .            +INF           -0.2560      
+BlueMesa    .7           .              .            +INF           -0.2560      
+BlueMesa    .8           .              .            +INF           -0.2560      
+BlueMesa    .9           .              .            +INF           -0.2560      
+BlueMesa    .10          .              .            +INF           -0.2560      
+BlueMesa    .11          .              .            +INF           -0.2560      
+BlueMesa    .12          .              .            +INF           -0.2560      
+LakePowell  .1           .              .            +INF           -0.4370      
+LakePowell  .2           .              .            +INF           -0.4370      
+LakePowell  .3           .              .            +INF           -0.4370      
+LakePowell  .4           .              .            +INF           -0.4370      
+LakePowell  .5           .              .            +INF           -0.4370      
+LakePowell  .6           .              .            +INF           -0.4370      
+LakePowell  .7           .              .            +INF           -0.4370      
+LakePowell  .8           .              .            +INF           -0.4370      
+LakePowell  .9           .              .            +INF           -0.4370      
+LakePowell  .10          .              .            +INF           -0.4370      
+LakePowell  .11          .              .            +INF           -0.4370      
+LakePowell  .12          .              .            +INF           -0.4370      
+
+---- VAR STR  Storage of each reservoir each month
+
+                       LOWER          LEVEL          UPPER         MARGINAL
+
+FlamingGorge.1           .       2608589.0000        +INF             .          
+FlamingGorge.2           .       2641178.0000        +INF             .          
+FlamingGorge.3           .       2480848.0000        +INF             .          
+FlamingGorge.4           .       2189644.0000        +INF             .          
+FlamingGorge.5           .       1900440.0000        +INF             .          
+FlamingGorge.6           .       1630236.0000        +INF             .          
+FlamingGorge.7           .       1370032.0000        +INF             .          
+FlamingGorge.8           .       1135828.0000        +INF             .          
+FlamingGorge.9           .        980624.0000        +INF             .          
+FlamingGorge.10          .        757420.0000        +INF             .          
+FlamingGorge.11          .        478216.0000        +INF             .          
+FlamingGorge.12          .        193012.0000        +INF             .          
+Navajo      .1           .        852997.0000        +INF             .          
+Navajo      .2           .        662000.0000        +INF             .          
+Navajo      .3           .        662000.0000        +INF             .          
+Navajo      .4           .        662000.0000        +INF             .          
+Navajo      .5           .        662000.0000        +INF             .          
+Navajo      .6           .        662000.0000        +INF             .          
+Navajo      .7           .        662000.0000        +INF             .          
+Navajo      .8           .        662000.0000        +INF             .          
+Navajo      .9           .        662000.0000        +INF             .          
+Navajo      .10          .        662000.0000        +INF             .          
+Navajo      .11          .        667997.0000        +INF             .          
+Navajo      .12          .        662000.0000        +INF             .          
+BlueMesa    .1           .        204990.0000        +INF             .          
+BlueMesa    .2           .        222980.0000        +INF             .          
+BlueMesa    .3           .        236970.0000        +INF             .          
+BlueMesa    .4           .        241960.0000        +INF             .          
+BlueMesa    .5           .        246950.0000        +INF             .          
+BlueMesa    .6           .        256940.0000        +INF             .          
+BlueMesa    .7           .        280930.0000        +INF             .          
+BlueMesa    .8           .        374920.0000        +INF             .          
+BlueMesa    .9           .        295160.0000        +INF             .          
+BlueMesa    .10          .         88046.0000        +INF             .          
+BlueMesa    .11          .         88046.0000        +INF             .          
+BlueMesa    .12          .         88046.0000        +INF             .          
+LakePowell  .1           .       5494015.0000        +INF             .          
+LakePowell  .2           .       3830076.0000        +INF             .          
+LakePowell  .3           .       3830076.0000        +INF             .          
+LakePowell  .4           .       3830076.0000        +INF             .          
+LakePowell  .5           .       3830076.0000        +INF             .          
+LakePowell  .6           .       3830076.0000        +INF             .          
+LakePowell  .7           .       3830076.0000        +INF             .          
+LakePowell  .8           .       3830076.0000        +INF             .          
+LakePowell  .9           .       3830076.0000        +INF             .          
+LakePowell  .10          .       3830076.0000        +INF             .          
+LakePowell  .11          .       3830076.0000        +INF             .          
+LakePowell  .12          .       3830076.0000        +INF             .          
+
+                           LOWER          LEVEL          UPPER         MARGINAL
+
+---- VAR TotalHP           -INF      5139278.6500        +INF             .          
+---- VAR TotalLBSh~        -INF      -1.519982E+6        +INF             .          
+
+  TotalHP  total hydropower generated across all reservoirs all year (MWhr)
+  TotalLBShort  volume of water shortage in the lower basin at the end of the year (acft)
+
+
+**** REPORT SUMMARY :        0     NONOPT
+                             0 INFEASIBLE
+                             0  UNBOUNDED
+
+
+EXECUTION TIME       =        1.797 SECONDS      4 MB  54.4.0 9a60ae27 WEX-WEI
+
+
+USER: Course License                                 G260818+0003Ac-GEN
+      Utah State University                                     DCE5615
+      License for teaching and research at degree granting institutions
+
+
+**** FILE SUMMARY
+
+Input      C:\Users\isabe\OneDrive\Desktop\Systems Analysis\CEE5410SemesterProject\UpResReleaseforPowell.gms
+Output     C:\Users\isabe\OneDrive\Desktop\Systems Analysis\CEE5410SemesterProject\UpResReleaseforPowell.lst
