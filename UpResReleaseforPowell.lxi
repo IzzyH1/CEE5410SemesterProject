@@ -1,32 +1,154 @@
 B 3 C o m p i l a t i o n
-B 116 Equation Listing    SOLVE lowflowHP Using LP From line 100
-D 119 HPObj
-D 124 LBObj
-D 129 ResMassBalance
-D 140 InitResMassBalance
-D 149 LPMassBalance
-D 160 InitLPMassBalance
-D 165 MinSTREQ
-D 176 MaxPREQ
-B 188 Column Listing      SOLVE lowflowHP Using LP From line 100
-E 191 PR
-E 216 SP
-E 235 STR
-E 257 TotalHP
-E 264 TotalLBShort
-B 272 Range Statistics    SOLVE lowflowHP Using LP From line 100
-B 283 Model Statistics    SOLVE lowflowHP Using LP From line 100
-B 296 Solution Report     SOLVE lowflowHP Using LP From line 100
-F 329 HPObj
-F 330 LBObj
-F 335 ResMassBalance
-F 373 InitResMassBalance
-F 381 LPMassBalance
-F 397 InitLPMassBalance
-F 403 MinSTREQ
-F 456 MaxPREQ
-G 509 PR
-G 562 SP
-G 615 STR
-G 670 TotalHP
-G 671 TotalLBShort
+B 207 Equation Listing    SOLVE UpperInitUnitsOP Using LP From line 132
+D 210 FlowtoUse
+D 221 HPObj
+D 226 LBObj
+D 231 ResMassBalance
+D 242 InitResMassBalance
+D 251 LPMassBalance
+D 262 InitLPMassBalance
+D 267 MinSTREQ
+D 278 MaxPREQ
+D 289 LBConstraint
+B 295 Column Listing      SOLVE UpperInitUnitsOP Using LP From line 132
+E 298 PR
+E 323 SP
+E 342 STR
+E 364 inflow
+E 383 TotalHP
+E 390 TotalLBDelivery
+B 399 Range Statistics    SOLVE UpperInitUnitsOP Using LP From line 132
+B 410 Model Statistics    SOLVE UpperInitUnitsOP Using LP From line 132
+B 423 Solution Report     SOLVE UpperInitUnitsOP Using LP From line 132
+F 456 FlowtoUse
+F 511 HPObj
+F 512 LBObj
+F 517 ResMassBalance
+F 555 InitResMassBalance
+F 563 LPMassBalance
+F 579 InitLPMassBalance
+F 585 MinSTREQ
+F 638 MaxPREQ
+F 693 LBConstraint
+G 697 PR
+G 750 SP
+G 803 STR
+G 856 inflow
+G 911 TotalHP
+G 912 TotalLBDelivery
+B 923 Equation Listing    SOLVE UpperInitUnitsOP Using LP From line 143
+D 926 FlowtoUse
+D 937 HPObj
+D 942 LBObj
+D 947 ResMassBalance
+D 958 InitResMassBalance
+D 967 LPMassBalance
+D 978 InitLPMassBalance
+D 983 MinSTREQ
+D 994 MaxPREQ
+D 1005 LBConstraint
+B 1011 Column Listing      SOLVE UpperInitUnitsOP Using LP From line 143
+E 1014 PR
+E 1039 SP
+E 1058 STR
+E 1080 inflow
+E 1099 TotalHP
+E 1106 TotalLBDelivery
+B 1115 Range Statistics    SOLVE UpperInitUnitsOP Using LP From line 143
+B 1126 Model Statistics    SOLVE UpperInitUnitsOP Using LP From line 143
+B 1139 Solution Report     SOLVE UpperInitUnitsOP Using LP From line 143
+F 1172 FlowtoUse
+F 1227 HPObj
+F 1228 LBObj
+F 1233 ResMassBalance
+F 1271 InitResMassBalance
+F 1279 LPMassBalance
+F 1295 InitLPMassBalance
+F 1301 MinSTREQ
+F 1354 MaxPREQ
+F 1409 LBConstraint
+G 1413 PR
+G 1466 SP
+G 1519 STR
+G 1572 inflow
+G 1627 TotalHP
+G 1628 TotalLBDelivery
+B 1639 Equation Listing    SOLVE UpperInitUnitsOP Using LP From line 161
+D 1642 FlowtoUse
+D 1653 HPObj
+D 1658 LBObj
+D 1663 ResMassBalance
+D 1674 InitResMassBalance
+D 1683 LPMassBalance
+D 1694 InitLPMassBalance
+D 1699 MinSTREQ
+D 1710 MaxPREQ
+D 1721 LBConstraint
+B 1727 Column Listing      SOLVE UpperInitUnitsOP Using LP From line 161
+E 1730 PR
+E 1755 SP
+E 1774 STR
+E 1796 inflow
+E 1815 TotalHP
+E 1822 TotalLBDelivery
+B 1831 Range Statistics    SOLVE UpperInitUnitsOP Using LP From line 161
+B 1842 Model Statistics    SOLVE UpperInitUnitsOP Using LP From line 161
+B 1855 Solution Report     SOLVE UpperInitUnitsOP Using LP From line 161
+F 1888 FlowtoUse
+F 1943 HPObj
+F 1944 LBObj
+F 1949 ResMassBalance
+F 1987 InitResMassBalance
+F 1995 LPMassBalance
+F 2011 InitLPMassBalance
+F 2017 MinSTREQ
+F 2070 MaxPREQ
+F 2125 LBConstraint
+G 2129 PR
+G 2182 SP
+G 2235 STR
+G 2288 inflow
+G 2343 TotalHP
+G 2344 TotalLBDelivery
+B 2355 Equation Listing    SOLVE UpperInitUnitsOP Using LP From line 177
+D 2358 FlowtoUse
+D 2369 HPObj
+D 2374 LBObj
+D 2379 ResMassBalance
+D 2390 InitResMassBalance
+D 2399 LPMassBalance
+D 2410 InitLPMassBalance
+D 2415 MinSTREQ
+D 2426 MaxPREQ
+D 2437 LBConstraint
+B 2443 Column Listing      SOLVE UpperInitUnitsOP Using LP From line 177
+E 2446 PR
+E 2471 SP
+E 2490 STR
+E 2512 inflow
+E 2531 TotalHP
+E 2538 TotalLBDelivery
+B 2547 Range Statistics    SOLVE UpperInitUnitsOP Using LP From line 177
+B 2558 Model Statistics    SOLVE UpperInitUnitsOP Using LP From line 177
+B 2571 Solution Report     SOLVE UpperInitUnitsOP Using LP From line 177
+F 2604 FlowtoUse
+F 2659 HPObj
+F 2660 LBObj
+F 2665 ResMassBalance
+F 2703 InitResMassBalance
+F 2711 LPMassBalance
+F 2727 InitLPMassBalance
+F 2733 MinSTREQ
+F 2786 MaxPREQ
+F 2841 LBConstraint
+G 2845 PR
+G 2898 SP
+G 2951 STR
+G 3004 inflow
+G 3059 TotalHP
+G 3060 TotalLBDelivery
+B 3071 E x e c u t i o n
+I 3071 Results
+I 3082 PRResults
+I 3100 SPResults
+I 3113 STRResults

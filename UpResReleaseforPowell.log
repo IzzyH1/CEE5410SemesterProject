@@ -1,5 +1,5 @@
 
---- Job UpResReleaseforPowell.gms Start 12/16/26 16:41:07 54.4.0 9a60ae27 WEX-WEI x86 64bit/MS Windows
+--- Job UpResReleaseforPowell.gms Start 12/17/26 10:01:10 54.4.0 9a60ae27 WEX-WEI x86 64bit/MS Windows
 --- Applying:
     C:\GAMS\54\gmsprmNT.txt
 --- GAMS Parameters defined
@@ -17,30 +17,33 @@ Licensee: Course License                                 G260818+0003Ac-GEN
           Utah State University                                     DCE5615
           225a\gamslice.dat
           1d9a2824-f32d-4897
-          node:89659105 mem:16 cores:12 ipport:57200 v:2                   
+          node:89659105 mem:16 cores:12 ipport:62706 v:2                   
           Course license for use within the course and related course work
           The time-limited license stops working on : Jun 14, 2027
 System information: 12 physical cores and 16 Gb physical memory detected
 GAMS 54.4.0   Copyright (C) 1987-2026 GAMS Development. All rights reserved
 --- Starting compilation
---- UpResReleaseforPowell.gms(107) 3 Mb
---- Starting execution: elapsed 0:00:00.043
---- Generating LP model lowflowHP
---- UpResReleaseforPowell.gms(100) 4 Mb
----   146 rows  146 columns  430 non-zeroes
+--- UpResReleaseforPowell.gms(198) 3 Mb
+--- Starting execution: elapsed 0:00:00.064
+--- UpResReleaseforPowell.gms(130) 4 Mb
+--- Generating LP model UpperInitUnitsOP
+--- UpResReleaseforPowell.gms(132) 4 Mb
+---   195 rows  194 columns  527 non-zeroes
 --- Range statistics (absolute non-zero finite values)
---- RHS       [min, max] : [ 3.327E+03, 7.480E+06] - Zero values observed as well
+--- RHS       [min, max] : [ 6.760E+02, 5.117E+06] - Zero values observed as well
 --- Bound     [min, max] : [        NA,        NA] - Zero values observed as well
 --- Matrix    [min, max] : [ 2.560E-01, 1.000E+00]
---- Executing CPLEX (Solvelink=2): elapsed 0:00:00.770
+--- Executing CPLEX (Solvelink=2): elapsed 0:00:00.919
 
 IBM ILOG CPLEX   54.4.0 9a60ae27 Sep 9, 2026           WEI x86 64bit/MS Window
 
 *** This solver runs with a community license.
 --- GMO setup time: 0.00s
---- GMO memory 0.53 Mb (peak 0.53 Mb)
+--- Space for names approximately 0.01 Mb
+--- Use option 'names no' to turn use of names off
+--- GMO memory 0.54 Mb (peak 0.55 Mb)
 --- Dictionary memory 0.00 Mb
---- Cplex 22.1.2.0 link memory 0.00 Mb (peak 0.02 Mb)
+--- Cplex 22.1.2.0 link memory 0.01 Mb (peak 0.03 Mb)
 --- Starting Cplex
 
 Version identifier: 22.1.2.0 | 2024-11-25 | 0edbb82fd
@@ -50,22 +53,157 @@ CPXPARAM_MIP_Pool_Capacity                       0
 CPXPARAM_Preprocessing_QCPDuals                  0
 CPXPARAM_MIP_Tolerances_AbsMIPGap                0
 Tried aggregator 1 time.
-LP Presolve eliminated 97 rows and 9 columns.
+LP Presolve eliminated 146 rows and 57 columns.
 Aggregator did 2 substitutions.
 Reduced LP has 46 rows, 135 columns, and 247 nonzeros.
-Presolve time = 0.02 sec. (0.13 ticks)
+Presolve time = 0.02 sec. (0.16 ticks)
 Initializing dual steep norms . . .
 
 Iteration log . . .
 Iteration:     1   Dual objective     =      13678531.300000
 
 --- LP status (1): optimal.
---- Cplex Time: 0.05sec (det. 0.35 ticks)
+--- Cplex Time: 0.02sec (det. 0.40 ticks)
 
 
 Optimal solution found
 Objective:      5139278.650000
 
---- Reading solution for model lowflowHP
+--- Reading solution for model UpperInitUnitsOP
+--- Executing after solve: elapsed 0:00:02.362
+--- UpResReleaseforPowell.gms(139) 4 Mb
+--- Generating LP model UpperInitUnitsOP
+--- UpResReleaseforPowell.gms(143) 4 Mb
+---   195 rows  194 columns  527 non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 6.760E+02, 5.117E+06] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA] - Zero values observed as well
+--- Matrix    [min, max] : [ 2.560E-01, 1.000E+00]
+--- Executing CPLEX (Solvelink=2): elapsed 0:00:02.375
+
+IBM ILOG CPLEX   54.4.0 9a60ae27 Sep 9, 2026           WEI x86 64bit/MS Window
+
+*** This solver runs with a community license.
+--- GMO setup time: 0.00s
+--- Space for names approximately 0.01 Mb
+--- Use option 'names no' to turn use of names off
+--- GMO memory 0.54 Mb (peak 0.55 Mb)
+--- Dictionary memory 0.00 Mb
+--- Cplex 22.1.2.0 link memory 0.01 Mb (peak 0.03 Mb)
+--- Starting Cplex
+
+Version identifier: 22.1.2.0 | 2024-11-25 | 0edbb82fd
+CPXPARAM_Advance                                 2
+CPXPARAM_MIP_Display                             4
+CPXPARAM_MIP_Pool_Capacity                       0
+CPXPARAM_Preprocessing_QCPDuals                  0
+CPXPARAM_MIP_Tolerances_AbsMIPGap                0
+Tried aggregator 1 time.
+LP Presolve eliminated 195 rows and 195 columns.
+All rows and columns eliminated.
+Presolve time = 0.00 sec. (0.13 ticks)
+
+--- LP status (1): optimal.
+--- Cplex Time: 0.00sec (det. 0.25 ticks)
+
+
+Optimal solution found
+Objective:      8999982.000000
+
+--- Reading solution for model UpperInitUnitsOP
+--- Executing after solve: elapsed 0:00:02.553
+--- UpResReleaseforPowell.gms(159) 4 Mb
+--- Generating LP model UpperInitUnitsOP
+--- UpResReleaseforPowell.gms(161) 4 Mb
+---   195 rows  194 columns  527 non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 6.760E+02, 9.000E+06] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA] - Zero values observed as well
+--- Matrix    [min, max] : [ 2.560E-01, 1.000E+00]
+--- Executing CPLEX (Solvelink=2): elapsed 0:00:02.574
+
+IBM ILOG CPLEX   54.4.0 9a60ae27 Sep 9, 2026           WEI x86 64bit/MS Window
+
+*** This solver runs with a community license.
+--- GMO setup time: 0.00s
+--- Space for names approximately 0.01 Mb
+--- Use option 'names no' to turn use of names off
+--- GMO memory 0.54 Mb (peak 0.55 Mb)
+--- Dictionary memory 0.00 Mb
+--- Cplex 22.1.2.0 link memory 0.01 Mb (peak 0.03 Mb)
+--- Starting Cplex
+
+Version identifier: 22.1.2.0 | 2024-11-25 | 0edbb82fd
+CPXPARAM_Advance                                 2
+CPXPARAM_MIP_Display                             4
+CPXPARAM_MIP_Pool_Capacity                       0
+CPXPARAM_Preprocessing_QCPDuals                  0
+CPXPARAM_MIP_Tolerances_AbsMIPGap                0
+Tried aggregator 1 time.
+LP Presolve eliminated 145 rows and 56 columns.
+Aggregator did 2 substitutions.
+Reduced LP has 47 rows, 136 columns, and 272 nonzeros.
+Presolve time = 0.00 sec. (0.16 ticks)
+Using devex.
+
+Iteration log . . .
+Iteration:     1    Objective     =        998115.227000
+
+--- LP status (1): optimal.
+--- Cplex Time: 0.00sec (det. 0.41 ticks)
+
+
+Optimal solution found
+Objective:      5139278.650000
+
+--- Reading solution for model UpperInitUnitsOP
+--- Executing after solve: elapsed 0:00:02.762
+--- UpResReleaseforPowell.gms(172) 4 Mb
+--- Generating LP model UpperInitUnitsOP
+--- UpResReleaseforPowell.gms(177) 4 Mb
+---   195 rows  194 columns  527 non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 6.760E+02, 9.000E+06] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA] - Zero values observed as well
+--- Matrix    [min, max] : [ 2.560E-01, 1.000E+00]
+--- Executing CPLEX (Solvelink=2): elapsed 0:00:02.780
+
+IBM ILOG CPLEX   54.4.0 9a60ae27 Sep 9, 2026           WEI x86 64bit/MS Window
+
+*** This solver runs with a community license.
+--- GMO setup time: 0.00s
+--- Space for names approximately 0.01 Mb
+--- Use option 'names no' to turn use of names off
+--- GMO memory 0.54 Mb (peak 0.55 Mb)
+--- Dictionary memory 0.00 Mb
+--- Cplex 22.1.2.0 link memory 0.01 Mb (peak 0.03 Mb)
+--- Starting Cplex
+
+Version identifier: 22.1.2.0 | 2024-11-25 | 0edbb82fd
+CPXPARAM_Advance                                 2
+CPXPARAM_MIP_Display                             4
+CPXPARAM_MIP_Pool_Capacity                       0
+CPXPARAM_Preprocessing_QCPDuals                  0
+CPXPARAM_MIP_Tolerances_AbsMIPGap                0
+Tried aggregator 1 time.
+LP Presolve eliminated 145 rows and 56 columns.
+Aggregator did 2 substitutions.
+Reduced LP has 47 rows, 136 columns, and 272 nonzeros.
+Presolve time = 0.00 sec. (0.16 ticks)
+Using devex.
+
+Iteration log . . .
+Iteration:     1    Objective     =       5139278.650000
+
+--- LP status (1): optimal.
+--- Cplex Time: 0.00sec (det. 0.38 ticks)
+
+
+Optimal solution found
+Objective:      5139278.650000
+
+--- Reading solution for model UpperInitUnitsOP
+--- Executing after solve: elapsed 0:00:02.994
+--- UpResReleaseforPowell.gms(191) 4 Mb
 *** Status: Normal completion
---- Job UpResReleaseforPowell.gms Stop 12/16/26 16:41:09 elapsed 0:00:01.856
+--- Job UpResReleaseforPowell.gms Stop 12/17/26 10:01:13 elapsed 0:00:02.994
