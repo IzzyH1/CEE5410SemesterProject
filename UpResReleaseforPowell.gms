@@ -166,7 +166,7 @@ LBConstraint lower basin objective function set as constraint
 FishConstraint fish habitat suitability objective function set as constraint;
 
 *This is the control for which flow scenarion is used 
-FlowtoUse(res,t)..     inflow(res,t) =E= high_inflow(res,t);
+FlowtoUse(res,t)..     inflow(res,t) =E= low_inflow(res,t);
 
 
 HPObj..      TotalHP =E= Sum((res,t), powerrate(res)*PR(res,t));
