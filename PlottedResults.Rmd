@@ -1,0 +1,40 @@
+---
+title: "UpperInitialUnitsOptimization"
+author: "Isabel Hinton"
+date: "2026-12-17"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+
+library(ggplot2)
+library(readxl)
+library(dplyr)
+library(tidyr)
+
+str_results_raw<- read_xlsx("Hydropower_Results.xlsx", "Storage")
+release_results_raw <- read_xlsx("Hydropower_Results.xlsx", "TotalReleaseResults")
+
+str_results <- str_results_raw %>%
+  pivot_longer(
+    cols = -c(run, Reservoir),
+    names_to = "month",
+    values_to = "Storage"
+  )
+
+release_results <- release_results_raw %>%
+   pivot_longer(
+    cols = -c(run, Reservoir),
+    names_to = "month",
+    values_to = "Release"
+  )
+
+```
+```{r plots}
+#Storage, MaxHP Run
+ggplot(str_results[str_results$run == "HPmax",], aes(x = as.numeric(month), y = Storage/ 1000000, color = Reservoir))+
+  geom_line()+
+  geom_hline(yintercept = c(.193012, .662000, .080046, 3.830076), linetype = "dashed")
+       
+```
