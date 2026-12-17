@@ -1,11 +1,11 @@
 
---- Job UpResReleaseforPowell.gms Start 12/17/26 11:06:59 54.4.0 9a60ae27 WEX-WEI x86 64bit/MS Windows
+--- Job UpResReleaseforPowell.gms Start 12/17/26 12:43:26 54.4.0 9a60ae27 WEX-WEI x86 64bit/MS Windows
 --- Applying:
     C:\GAMS\54\gmsprmNT.txt
 --- GAMS Parameters defined
     Input "C:\Users\isabe\OneDrive\Desktop\Systems Analysis\CEE5410SemesterProject\UpResReleaseforPowell.gms"
     PageSize 0
-    ScrDir "C:\Users\isabe\OneDrive\Desktop\Systems Analysis\CEE5410SemesterProject\225a\"
+    ScrDir "C:\Users\isabe\OneDrive\Desktop\Systems Analysis\CEE5410SemesterProject\225b\"
     SysDir C:\GAMS\54\
     LogOption 3
     AppendLog 1
@@ -15,25 +15,25 @@
     LstTitleLeftAligned 1
 Licensee: Course License                                 G260818+0003Ac-GEN
           Utah State University                                     DCE5615
-          225a\gamslice.dat
+          225b\gamslice.dat
           1d9a2824-f32d-4897
-          node:89659105 mem:16 cores:12 ipport:52290 v:2                   
+          node:89659105 mem:16 cores:12 ipport:61336 v:2                   
           Course license for use within the course and related course work
           The time-limited license stops working on : Jun 14, 2027
 System information: 12 physical cores and 16 Gb physical memory detected
 GAMS 54.4.0   Copyright (C) 1987-2026 GAMS Development. All rights reserved
 --- Starting compilation
---- UpResReleaseforPowell.gms(349) 3 Mb
---- Starting execution: elapsed 0:00:00.051
+--- UpResReleaseforPowell.gms(373) 3 Mb
+--- Starting execution: elapsed 0:00:00.019
 --- UpResReleaseforPowell.gms(260) 4 Mb
 --- Generating LP model UpperInitUnitsOP
 --- UpResReleaseforPowell.gms(262) 4 Mb
----   304 rows  291 columns  822 non-zeroes
+---   290 rows  291 columns  794 non-zeroes
 --- Range statistics (absolute non-zero finite values)
 --- RHS       [min, max] : [ 6.760E+02, 5.117E+06] - Zero values observed as well
 --- Bound     [min, max] : [        NA,        NA] - Zero values observed as well
 --- Matrix    [min, max] : [ 1.626E-02, 1.000E+00]
---- Executing CPLEX (Solvelink=2): elapsed 0:00:00.070
+--- Executing CPLEX (Solvelink=2): elapsed 0:00:00.026
 
 IBM ILOG CPLEX   54.4.0 9a60ae27 Sep 9, 2026           WEI x86 64bit/MS Window
 
@@ -53,35 +53,33 @@ CPXPARAM_MIP_Pool_Capacity                       0
 CPXPARAM_Preprocessing_QCPDuals                  0
 CPXPARAM_MIP_Tolerances_AbsMIPGap                0
 Tried aggregator 1 time.
-LP Presolve eliminated 218 rows and 114 columns.
-Aggregator did 19 substitutions.
-Reduced LP has 66 rows, 158 columns, and 326 nonzeros.
-Presolve time = 0.00 sec. (0.28 ticks)
+LP Presolve eliminated 205 rows and 98 columns.
+Aggregator did 13 substitutions.
+Reduced LP has 71 rows, 180 columns, and 358 nonzeros.
+Presolve time = 0.00 sec. (0.27 ticks)
 Initializing dual steep norms . . .
 
 Iteration log . . .
-Iteration:     1   Scaled dual infeas =             0.000000
-Iteration:     2   Dual objective     =      13619878.116000
-Iteration:    63   Dual objective     =       3894651.063944
+Iteration:     1   Dual objective     =      13680579.300000
 
 --- LP status (1): optimal.
---- Cplex Time: 0.02sec (det. 0.70 ticks)
+--- Cplex Time: 0.00sec (det. 0.61 ticks)
 
 
 Optimal solution found
-Objective:      3894651.063944
+Objective:      5144822.650000
 
 --- Reading solution for model UpperInitUnitsOP
---- Executing after solve: elapsed 0:00:00.281
---- UpResReleaseforPowell.gms(269) 4 Mb
+--- Executing after solve: elapsed 0:00:00.088
+--- UpResReleaseforPowell.gms(271) 4 Mb
 --- Generating LP model UpperInitUnitsOP
---- UpResReleaseforPowell.gms(273) 4 Mb
----   304 rows  291 columns  822 non-zeroes
+--- UpResReleaseforPowell.gms(275) 4 Mb
+---   290 rows  291 columns  794 non-zeroes
 --- Range statistics (absolute non-zero finite values)
 --- RHS       [min, max] : [ 6.760E+02, 5.117E+06] - Zero values observed as well
 --- Bound     [min, max] : [        NA,        NA] - Zero values observed as well
 --- Matrix    [min, max] : [ 1.626E-02, 1.000E+00]
---- Executing CPLEX (Solvelink=2): elapsed 0:00:00.291
+--- Executing CPLEX (Solvelink=2): elapsed 0:00:00.105
 
 IBM ILOG CPLEX   54.4.0 9a60ae27 Sep 9, 2026           WEI x86 64bit/MS Window
 
@@ -101,33 +99,33 @@ CPXPARAM_MIP_Pool_Capacity                       0
 CPXPARAM_Preprocessing_QCPDuals                  0
 CPXPARAM_MIP_Tolerances_AbsMIPGap                0
 Tried aggregator 1 time.
-LP Presolve eliminated 255 rows and 231 columns.
-Aggregator did 34 substitutions.
-Reduced LP has 15 rows, 27 columns, and 63 nonzeros.
+LP Presolve eliminated 242 rows and 213 columns.
+Aggregator did 28 substitutions.
+Reduced LP has 20 rows, 51 columns, and 100 nonzeros.
 Presolve time = 0.00 sec. (0.25 ticks)
 Using devex.
 
 Iteration log . . .
-Iteration:     1    Objective     =       7469074.760079
+Iteration:     1    Objective     =       9007982.000000
 
 --- LP status (1): optimal.
---- Cplex Time: 0.00sec (det. 0.55 ticks)
+--- Cplex Time: 0.00sec (det. 0.54 ticks)
 
 
 Optimal solution found
-Objective:      7469074.760079
+Objective:      9007982.000000
 
 --- Reading solution for model UpperInitUnitsOP
---- Executing after solve: elapsed 0:00:00.487
---- UpResReleaseforPowell.gms(280) 4 Mb
---- Generating LP model UpperInitUnitsOP
+--- Executing after solve: elapsed 0:00:00.153
 --- UpResReleaseforPowell.gms(284) 4 Mb
----   304 rows  291 columns  822 non-zeroes
+--- Generating LP model UpperInitUnitsOP
+--- UpResReleaseforPowell.gms(288) 4 Mb
+---   290 rows  291 columns  794 non-zeroes
 --- Range statistics (absolute non-zero finite values)
 --- RHS       [min, max] : [ 6.760E+02, 5.117E+06] - Zero values observed as well
 --- Bound     [min, max] : [        NA,        NA] - Zero values observed as well
 --- Matrix    [min, max] : [ 1.626E-02, 1.000E+00]
---- Executing CPLEX (Solvelink=2): elapsed 0:00:00.496
+--- Executing CPLEX (Solvelink=2): elapsed 0:00:00.153
 
 IBM ILOG CPLEX   54.4.0 9a60ae27 Sep 9, 2026           WEI x86 64bit/MS Window
 
@@ -147,34 +145,33 @@ CPXPARAM_MIP_Pool_Capacity                       0
 CPXPARAM_Preprocessing_QCPDuals                  0
 CPXPARAM_MIP_Tolerances_AbsMIPGap                0
 Tried aggregator 1 time.
-LP Presolve eliminated 255 rows and 232 columns.
-Aggregator did 34 substitutions.
-Reduced LP has 15 rows, 26 columns, and 61 nonzeros.
-Presolve time = 0.00 sec. (0.24 ticks)
+LP Presolve eliminated 258 rows and 251 columns.
+Aggregator did 19 substitutions.
+Reduced LP has 13 rows, 22 columns, and 40 nonzeros.
+Presolve time = 0.00 sec. (0.23 ticks)
+Using devex.
 
 Iteration log . . .
-Iteration:     1    Scaled infeas =             0.000000
-Switched to devex.
-Iteration:     2    Objective     =        420595.041195
+Iteration:     1    Objective     =        324892.561921
 
 --- LP status (1): optimal.
---- Cplex Time: 0.02sec (det. 0.54 ticks)
+--- Cplex Time: 0.02sec (det. 0.50 ticks)
 
 
 Optimal solution found
-Objective:       655239.669296
+Objective:       651570.247809
 
 --- Reading solution for model UpperInitUnitsOP
---- Executing after solve: elapsed 0:00:00.658
---- UpResReleaseforPowell.gms(306) 4 Mb
+--- Executing after solve: elapsed 0:00:00.228
+--- UpResReleaseforPowell.gms(312) 4 Mb
 --- Generating LP model UpperInitUnitsOP
---- UpResReleaseforPowell.gms(309) 4 Mb
----   304 rows  291 columns  822 non-zeroes
+--- UpResReleaseforPowell.gms(315) 4 Mb
+---   290 rows  291 columns  794 non-zeroes
 --- Range statistics (absolute non-zero finite values)
---- RHS       [min, max] : [ 6.760E+02, 7.469E+06] - Zero values observed as well
+--- RHS       [min, max] : [ 6.760E+02, 9.008E+06] - Zero values observed as well
 --- Bound     [min, max] : [        NA,        NA] - Zero values observed as well
 --- Matrix    [min, max] : [ 1.626E-02, 1.000E+00]
---- Executing CPLEX (Solvelink=2): elapsed 0:00:00.670
+--- Executing CPLEX (Solvelink=2): elapsed 0:00:00.231
 
 IBM ILOG CPLEX   54.4.0 9a60ae27 Sep 9, 2026           WEI x86 64bit/MS Window
 
@@ -194,33 +191,32 @@ CPXPARAM_MIP_Pool_Capacity                       0
 CPXPARAM_Preprocessing_QCPDuals                  0
 CPXPARAM_MIP_Tolerances_AbsMIPGap                0
 Tried aggregator 1 time.
-LP Presolve eliminated 217 rows and 114 columns.
-Aggregator did 19 substitutions.
-Reduced LP has 67 rows, 158 columns, and 350 nonzeros.
-Presolve time = 0.02 sec. (0.29 ticks)
+LP Presolve eliminated 204 rows and 98 columns.
+Aggregator did 13 substitutions.
+Reduced LP has 72 rows, 180 columns, and 382 nonzeros.
+Presolve time = 0.00 sec. (0.27 ticks)
 
 Iteration log . . .
-Iteration:     1   Scaled dual infeas =             0.256000
-Iteration:     3   Dual objective     =      13560200.932000
-Iteration:    64   Dual objective     =       3898591.603262
+Iteration:     1   Dual objective     =      13680579.300000
 
---- LP status (3): infeasible.
---- Cplex Time: 0.02sec (det. 0.94 ticks)
+--- LP status (1): optimal.
+--- Cplex Time: 0.00sec (det. 0.79 ticks)
 
 
-Model has been proven infeasible
+Optimal solution found
+Objective:      5144822.650000
 
 --- Reading solution for model UpperInitUnitsOP
---- Executing after solve: elapsed 0:00:00.836
---- UpResReleaseforPowell.gms(326) 4 Mb
+--- Executing after solve: elapsed 0:00:00.288
+--- UpResReleaseforPowell.gms(334) 4 Mb
 --- Generating LP model UpperInitUnitsOP
---- UpResReleaseforPowell.gms(331) 4 Mb
----   304 rows  291 columns  822 non-zeroes
+--- UpResReleaseforPowell.gms(339) 4 Mb
+---   290 rows  291 columns  794 non-zeroes
 --- Range statistics (absolute non-zero finite values)
---- RHS       [min, max] : [ 6.760E+02, 7.469E+06] - Zero values observed as well
+--- RHS       [min, max] : [ 6.760E+02, 9.008E+06] - Zero values observed as well
 --- Bound     [min, max] : [        NA,        NA] - Zero values observed as well
 --- Matrix    [min, max] : [ 1.626E-02, 1.000E+00]
---- Executing CPLEX (Solvelink=2): elapsed 0:00:00.846
+--- Executing CPLEX (Solvelink=2): elapsed 0:00:00.288
 
 IBM ILOG CPLEX   54.4.0 9a60ae27 Sep 9, 2026           WEI x86 64bit/MS Window
 
@@ -240,24 +236,51 @@ CPXPARAM_MIP_Pool_Capacity                       0
 CPXPARAM_Preprocessing_QCPDuals                  0
 CPXPARAM_MIP_Tolerances_AbsMIPGap                0
 Tried aggregator 1 time.
-LP Presolve eliminated 217 rows and 114 columns.
-Aggregator did 19 substitutions.
-Reduced LP has 67 rows, 158 columns, and 350 nonzeros.
-Presolve time = 0.00 sec. (0.29 ticks)
+LP Presolve eliminated 204 rows and 98 columns.
+Aggregator did 13 substitutions.
+Reduced LP has 72 rows, 180 columns, and 382 nonzeros.
+Presolve time = 0.00 sec. (0.27 ticks)
 
 Iteration log . . .
-Iteration:     1   Scaled dual infeas =            12.316000
-Iteration:    52   Dual objective     =      13619878.116000
-Iteration:   113   Dual objective     =       4671306.067430
+Iteration:     1   Scaled dual infeas =            12.693999
+Iteration:    47   Dual objective     =       6013668.634000
+Iteration:   108   Dual objective     =       5144822.650000
 
---- LP status (3): infeasible.
---- Cplex Time: 0.02sec (det. 1.11 ticks)
+--- LP status (1): optimal.
+--- Cplex Time: 0.00sec (det. 1.04 ticks)
 
 
-Model has been proven infeasible
+Optimal solution found
+Objective:      5144822.650000
 
 --- Reading solution for model UpperInitUnitsOP
---- Executing after solve: elapsed 0:00:01.020
---- UpResReleaseforPowell.gms(342) 4 Mb
+--- Executing after solve: elapsed 0:00:00.352
+--- UpResReleaseforPowell.gms(356) 4 Mb
+--- GDX File (execute_unload) C:\Users\isabe\OneDrive\Desktop\Systems Analysis\CEE5410SemesterProject\Hydropower_Results.gdx
+--- UpResReleaseforPowell.gms(362) 4 Mb
+
+GDXXRW           54.4.0 9a60ae27 Sep 9, 2026           WEI x86 64bit/MS Window
+Input file : C:\Users\isabe\OneDrive\Desktop\Systems Analysis\CEE5410SemesterProject\Hydropower_Results.gdx
+Output file: C:\Users\isabe\OneDrive\Desktop\Systems Analysis\CEE5410SemesterProject\Hydropower_Results.xlsx
+**** Problem opening Excel file: Microsoft Excel cannot access the file 'C:\Users\isabe\OneDrive\Desktop\Systems Analysis\CEE5410SemesterProject\Hydropower_Results.xlsx'. There are several possible reasons:
+
+� The file name or path does not exist.
+� The file is being used by another program.
+� The workbook you are trying to save has the same name as a currently open workbook
+If open interactively, please close the file
+Total time = 9204 Ms
+--- UpResReleaseforPowell.gms(364) 4 Mb
+
+GDXXRW           54.4.0 9a60ae27 Sep 9, 2026           WEI x86 64bit/MS Window
+Input file : C:\Users\isabe\OneDrive\Desktop\Systems Analysis\CEE5410SemesterProject\Hydropower_Results.gdx
+Output file: C:\Users\isabe\OneDrive\Desktop\Systems Analysis\CEE5410SemesterProject\Hydropower_Results.xlsx
+Adding new sheet: TotalReleaseResults
+Total time = 6328 Ms
+--- UpResReleaseforPowell.gms(366) 4 Mb
+
+GDXXRW           54.4.0 9a60ae27 Sep 9, 2026           WEI x86 64bit/MS Window
+Input file : C:\Users\isabe\OneDrive\Desktop\Systems Analysis\CEE5410SemesterProject\Hydropower_Results.gdx
+Output file: C:\Users\isabe\OneDrive\Desktop\Systems Analysis\CEE5410SemesterProject\Hydropower_Results.xlsx
+Total time = 8610 Ms
 *** Status: Normal completion
---- Job UpResReleaseforPowell.gms Stop 12/17/26 11:07:00 elapsed 0:00:01.020
+--- Job UpResReleaseforPowell.gms Stop 12/17/26 12:43:51 elapsed 0:00:24.953

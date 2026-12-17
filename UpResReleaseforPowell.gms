@@ -55,23 +55,23 @@ PARAMETERS
     powerrate(res) rate of power generated per water released through turbines (MWhr per acft)
         /FlamingGorge 0.376, Navajo 0.369, BlueMesa 0.256, LakePowell 0.437/
     minSTR(res) minimum allowed storage of each reservoir- minimum power storage *1.1 (Navajo is based on NIIP elevation) (acft)
-        /FlamingGorge 193012, Navajo 662000, BlueMesa 88046, LakePowell 3830076/
+        /FlamingGorge 193012, Navajo 662000, BlueMesa 80046, LakePowell 3830076/
     maxPR(res) maximum monthly power release for each reservoir (acft)
         /FlamingGorge 295793, Navajo 3327, BlueMesa 247104, LakePowell 2212700/
  
 *For Fish
     baseFlowVolume(FishRes,t) 900-cfs monthly baseflow equivalent (ac-ft)
-    springPulseWidth(FishRes,t) maximum pulse volume available in each spring month (ac-ft)
-    springPulseTarget(FishRes) total one-day spring pulse-equivalent volume (ac-ft)
+*    springPulseWidth(FishRes,t) maximum pulse volume available in each spring month (ac-ft)
+*    springPulseTarget(FishRes) total one-day spring pulse-equivalent volume (ac-ft)
     minFishFlowVolume(FishRes,t) minimum winter fish flow volume (ac-ft)
     baseSlope(FishRes,t)  relative baseflow benefit per ac-ft
-    springSlope(FishRes,t) relative spring-pulse benefit per ac-ft
+*    springSlope(FishRes,t) relative spring-pulse benefit per ac-ft
     excessSlope(FishRes,t) relative penalty for excess release per ac-ft
     daysInMonth(t)
     
 *For multiobjective formulation
     LBTarget target lower basin deliver for LB objective turned constraint (acft) /7480000/
-    FishTarget target fish suitibility for Fish objective turned constraint /100/
+    FishTarget target fish suitibility for Fish objective turned constraint /0/
     Results(run,obj) objective function values for each run
     TotalReleaseResults(run, res, t) total release from each reservoir each month each run
     STRResults(run, res, t) storage of each reservoir each month for each run (acft)
@@ -95,8 +95,8 @@ daysInMonth('12') = 31;
 
 Scalars
     winterBaseCFS       winter baseflow reference at Flaming Gorge (cfs) / 900 /
-    springPulseCFS      documented Flaming Gorge powerplant release (cfs)/ 4600 /
-    springPulseDays     one-day pulse proxy (days)/ 1 /
+*    springPulseCFS      documented Flaming Gorge powerplant release (cfs)/ 4600 /
+*    springPulseDays     one-day pulse proxy (days)/ 1 /
     monthlyDropLimitCFS monthly-average flow drop screening limit (cfs)/ 2000 /
     acreFtPerCFSday     conversion from cfs-day to acre-feet/ 1.983471074 /;
 
@@ -110,17 +110,17 @@ baseFlowVolume('FlamingGorge',t) =
 
 * A one-day 4,600-cfs release pulse is represented as the additional
 * volume above the 900-cfs baseflow for one day.
-springPulseWidth('FlamingGorge',t) = 0;
-springPulseWidth('FlamingGorge','5') =
-    (springPulseCFS - winterBaseCFS)
-    * springPulseDays * acreFtPerCFSday;
-springPulseWidth('FlamingGorge','6') =
-    (springPulseCFS - winterBaseCFS)
-    * springPulseDays * acreFtPerCFSday;
+*springPulseWidth('FlamingGorge',t) = 0;
+*springPulseWidth('FlamingGorge','5') =
+*    (springPulseCFS - winterBaseCFS)
+*    * springPulseDays * acreFtPerCFSday;
+*springPulseWidth('FlamingGorge','6') =
+*    (springPulseCFS - winterBaseCFS)
+*    * springPulseDays * acreFtPerCFSday;
 
-springPulseTarget('FlamingGorge') =
-    (springPulseCFS - winterBaseCFS)
-    * springPulseDays * acreFtPerCFSday;
+*springPulseTarget('FlamingGorge') =
+*    (springPulseCFS - winterBaseCFS)
+*    * springPulseDays * acreFtPerCFSday;
 
 * Enforce the 900-cfs reference only during the documented winter period.
 minFishFlowVolume('FlamingGorge',t) = 0;
@@ -130,7 +130,7 @@ minFishFlowVolume('FlamingGorge',t)$Winter(t) =
 * Relative piecewise-linear scores. These are normalized preference
 * weights, NOT measured biological coefficients.
 baseSlope('FlamingGorge',t) = 1.0;
-springSlope('FlamingGorge',t) = 0.5;
+*springSlope('FlamingGorge',t) = 0.5;
 excessSlope('FlamingGorge',t) = -1.0;
 
 VARIABLES
@@ -144,7 +144,7 @@ VARIABLES
     inflow(res,t) unregulated inflow to each reservoir each month
     AvgFishFlow(FishRes,t) average monthly Flaming Gorge release (cfs)
     BaseRelease(FishRes,t) baseflow segment (ac-ft)
-    SpringRelease(FishRes,t) spring pulse segment (ac-ft)
+*    SpringRelease(FishRes,t) spring pulse segment (ac-ft)
     ExcessRelease(FishRes,t) excess release segment (ac-ft)
     
 *Objective function values
@@ -177,8 +177,8 @@ FishReleaseSegments(FishRes,t)
 BaseflowSegmentLimit(FishRes,t)
 SpringSegmentLimit(FishRes,t)
 MinimumWinterFishFlow(FishRes,t)
-SpringPulseMinimum(FishRes)
-SpringPulseMaximum(FishRes)
+*SpringPulseMinimum(FishRes)
+*SpringPulseMaximum(FishRes)
 MonthlySummerFallRamping(FishRes,t)
 TotalReleaseDefinition(res,t)
     
@@ -195,7 +195,7 @@ HPObj..      TotalHP =E= Sum((res,t), powerrate(res)*PR(res,t));
 LBObj..      TotalLBDelivery =E= Sum(t, PR("LakePowell", t) + SP("LakePowell", t));
 * Piecewise-linear fish objective: baseflow benefit, spring-pulse
 * benefit, and penalty for releases beyond those segments.
-FishObj..    ZFish =E= SUM((FishRes,t), baseSlope(FishRes,t) * BaseRelease(FishRes,t) + springSlope(FishRes,t) * SpringRelease(FishRes,t) + excessSlope(FishRes,t) * ExcessRelease(FishRes,t));
+FishObj..    ZFish =E= SUM((FishRes,t), baseSlope(FishRes,t) * BaseRelease(FishRes,t)  + excessSlope(FishRes,t) * ExcessRelease(FishRes,t));
 
 *Hydropower constraints
 ResMassBalance(res,t)$(ord(res)<=3 and ord(t) > 1)..    STR(res,t) - STR(res, t-1) =E= inflow(res,t) - PR(res,t)- SP(res,t) - evaprate(res); 
@@ -213,15 +213,15 @@ FishReleaseSegments(FishRes,t)..    TotalRelease(FishRes,t) =E=BaseRelease(FishR
 
 BaseflowSegmentLimit(FishRes,t)..   BaseRelease(FishRes,t) =L= baseFlowVolume(FishRes,t);
 
-SpringSegmentLimit(FishRes,t)..     SpringRelease(FishRes,t) =L= springPulseWidth(FishRes,t);
+*SpringSegmentLimit(FishRes,t)..     SpringRelease(FishRes,t) =L= springPulseWidth(FishRes,t);
 
 MinimumWinterFishFlow(FishRes,t)$Winter(t)..    TotalRelease(FishRes,t) =G= minFishFlowVolume(FishRes,t);
 
 * The monthly model requires one total one-day pulse-equivalent volume
 * across May and June. It does not prescribe the actual pulse date.
-SpringPulseMinimum(FishRes)..   SUM(Spring, SpringRelease(FishRes,Spring)) =G= springPulseTarget(FishRes);
+*SpringPulseMinimum(FishRes)..   SUM(Spring, SpringRelease(FishRes,Spring)) =G= springPulseTarget(FishRes);
 
-SpringPulseMaximum(FishRes)..   SUM(Spring, SpringRelease(FishRes,Spring)) =L= springPulseTarget(FishRes);
+*SpringPulseMaximum(FishRes)..   SUM(Spring, SpringRelease(FishRes,Spring)) =L= springPulseTarget(FishRes);
 
 * Monthly screening proxy only. This is NOT equivalent to the published
 * 2,000-cfs-per-day operational ramp-down rule.
@@ -247,10 +247,10 @@ Model UpperInitUnitsOP
                  AverageFishFlowDefinition,
                  FishReleaseSegments,
                  BaseflowSegmentLimit,
-                 SpringSegmentLimit,
+*                 SpringSegmentLimit,
                  MinimumWinterFishFlow,
-                 SpringPulseMinimum,
-                 SpringPulseMaximum,
+*                 SpringPulseMinimum,
+*                 SpringPulseMaximum,
                  MonthlySummerFallRamping,
                  TotalReleaseDefinition/;
 
@@ -260,6 +260,8 @@ LBActive = 0;
 FishActive = 0;
 
 Solve UpperInitUnitsOP USING LP Maximizing TotalHP;
+DISPLAY UpperInitUnitsOP.modelstat;
+DISPLAY UpperInitUnitsOP.solvestat;
 
 Results("HPmax","HP") = TotalHP.l;
 Results("HPmax","LB") = TotalLBDelivery.l;
@@ -271,6 +273,8 @@ STRResults("HPmax",res,t) = STR.l(res,t);
 
 * Maximizes LB
 Solve UpperInitUnitsOP USING LP Maximizing TotalLBDelivery;
+DISPLAY UpperInitUnitsOP.modelstat;
+DISPLAY UpperInitUnitsOP.solvestat;
 
 Results("LBmax","HP") = TotalHP.l;
 Results("LBmax","LB") = TotalLBDelivery.l;
@@ -282,6 +286,8 @@ STRResults("LBmax",res,t) = STR.l(res,t);
 
 *Maximizes Fish
 Solve UpperInitUnitsOP USING LP Maximizing ZFish;
+DISPLAY UpperInitUnitsOP.modelstat;
+DISPLAY UpperInitUnitsOP.solvestat;
 
 Results("Fishmax","HP") = TotalHP.l;
 Results("Fishmax","LB") = TotalLBDelivery.l;
@@ -307,6 +313,8 @@ FishActive = 1;
 
 *Intermediate run 1
 Solve UpperInitUnitsOP USING LP Maximizing TotalHP;
+DISPLAY UpperInitUnitsOP.modelstat;
+DISPLAY UpperInitUnitsOP.solvestat;
 
 Results("Mid1","HP") = TotalHP.l;
 Results("Mid1","LB") = TotalLBDelivery.l;
@@ -329,6 +337,8 @@ FishTarget = Results("HPmax", "Fish")
             -Results("HPmax", "Fish"));
 
 Solve UpperInitUnitsOP USING LP Maximizing TotalHP;
+DISPLAY UpperInitUnitsOP.modelstat;
+DISPLAY UpperInitUnitsOP.solvestat;
 
 Results("Mid2","HP") = TotalHP.l;
 Results("Mid2","LB") = TotalLBDelivery.l;
@@ -340,6 +350,20 @@ STRResults("Mid2",res,t) = STR.l(res,t);
 DISPLAY Results;
 Display TotalReleaseResults;
 DISPLAY STRResults;
+
+
+*Exports results to a Gdx File
+EXECUTE_UNLOAD 'Hydropower_Results.gdx',
+    Results,
+    TotalReleaseResults,
+    STRResults;
+
+*Export GDX data to Excel
+EXECUTE 'gdxxrw.exe Hydropower_Results.gdx output=Hydropower_Results.xlsx par=Results rng=Objectives!A1 rdim=1 cdim=1';
+
+EXECUTE 'gdxxrw.exe Hydropower_Results.gdx output=Hydropower_Results.xlsx par=TotalReleaseResults rng=TotalReleaseResults!A1';
+
+EXECUTE 'gdxxrw.exe Hydropower_Results.gdx output=Hydropower_Results.xlsx par=STRResults rng=Storage!A1';
 
 
 
