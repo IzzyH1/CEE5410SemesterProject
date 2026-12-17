@@ -1,0 +1,54 @@
+=1
+=2
+=0IBM ILOG CPLEX   54.4.0 9a60ae27 Sep 9, 2026           WEI x86 64bit/MS Window
+=C*** This solver runs with a community license.
+=1
+--- GMO setup time: 0.00s
+=2
+=1
+--- Space for names approximately 0.02 Mb
+=2
+=1
+--- Use option 'names no' to turn use of names off
+=2
+=1
+--- GMO memory 0.57 Mb (peak 0.57 Mb)
+=2
+=1
+--- Dictionary memory 0.00 Mb
+=2
+=1
+--- Cplex 22.1.2.0 link memory 0.01 Mb (peak 0.04 Mb)
+=2
+=1
+--- Starting Cplex
+=2
+=C
+Version identifier: 22.1.2.0 | 2024-11-25 | 0edbb82fd
+CPXPARAM_Advance                                 2
+CPXPARAM_MIP_Display                             4
+CPXPARAM_MIP_Pool_Capacity                       0
+CPXPARAM_Preprocessing_QCPDuals                  0
+CPXPARAM_MIP_Tolerances_AbsMIPGap                0
+Tried aggregator 1 time.
+LP Presolve eliminated 204 rows and 98 columns.
+Aggregator did 13 substitutions.
+Reduced LP has 72 rows, 180 columns, and 382 nonzeros.
+Presolve time = 0.00 sec. (0.27 ticks)
+
+Iteration log . . .
+Iteration:     1   Scaled dual infeas =             7.366999
+Iteration:    36   Dual objective     =      13680579.300000
+Iteration:    97   Dual objective     =      10720262.655000
+=C
+=1
+--- LP status (1): optimal.
+=2
+=1
+--- Cplex Time: 0.00sec (det. 0.94 ticks)
+
+=2
+=C
+=COptimal solution found
+=CObjective:     10720262.655000
+=C

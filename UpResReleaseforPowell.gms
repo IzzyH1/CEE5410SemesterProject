@@ -61,11 +61,8 @@ PARAMETERS
  
 *For Fish
     baseFlowVolume(FishRes,t) 900-cfs monthly baseflow equivalent (ac-ft)
-*    springPulseWidth(FishRes,t) maximum pulse volume available in each spring month (ac-ft)
-*    springPulseTarget(FishRes) total one-day spring pulse-equivalent volume (ac-ft)
     minFishFlowVolume(FishRes,t) minimum winter fish flow volume (ac-ft)
     baseSlope(FishRes,t)  relative baseflow benefit per ac-ft
-*    springSlope(FishRes,t) relative spring-pulse benefit per ac-ft
     excessSlope(FishRes,t) relative penalty for excess release per ac-ft
     daysInMonth(t)
     
@@ -95,8 +92,6 @@ daysInMonth('12') = 31;
 
 Scalars
     winterBaseCFS       winter baseflow reference at Flaming Gorge (cfs) / 900 /
-*    springPulseCFS      documented Flaming Gorge powerplant release (cfs)/ 4600 /
-*    springPulseDays     one-day pulse proxy (days)/ 1 /
     monthlyDropLimitCFS monthly-average flow drop screening limit (cfs)/ 2000 /
     acreFtPerCFSday     conversion from cfs-day to acre-feet/ 1.983471074 /;
 
@@ -107,20 +102,6 @@ Scalars
 
 baseFlowVolume('FlamingGorge',t) =
     winterBaseCFS * daysInMonth(t) * acreFtPerCFSday;
-
-* A one-day 4,600-cfs release pulse is represented as the additional
-* volume above the 900-cfs baseflow for one day.
-*springPulseWidth('FlamingGorge',t) = 0;
-*springPulseWidth('FlamingGorge','5') =
-*    (springPulseCFS - winterBaseCFS)
-*    * springPulseDays * acreFtPerCFSday;
-*springPulseWidth('FlamingGorge','6') =
-*    (springPulseCFS - winterBaseCFS)
-*    * springPulseDays * acreFtPerCFSday;
-
-*springPulseTarget('FlamingGorge') =
-*    (springPulseCFS - winterBaseCFS)
-*    * springPulseDays * acreFtPerCFSday;
 
 * Enforce the 900-cfs reference only during the documented winter period.
 minFishFlowVolume('FlamingGorge',t) = 0;
@@ -144,7 +125,6 @@ VARIABLES
     inflow(res,t) unregulated inflow to each reservoir each month
     AvgFishFlow(FishRes,t) average monthly Flaming Gorge release (cfs)
     BaseRelease(FishRes,t) baseflow segment (ac-ft)
-*    SpringRelease(FishRes,t) spring pulse segment (ac-ft)
     ExcessRelease(FishRes,t) excess release segment (ac-ft)
     
 *Objective function values
@@ -177,8 +157,6 @@ FishReleaseSegments(FishRes,t)
 BaseflowSegmentLimit(FishRes,t)
 SpringSegmentLimit(FishRes,t)
 MinimumWinterFishFlow(FishRes,t)
-*SpringPulseMinimum(FishRes)
-*SpringPulseMaximum(FishRes)
 MonthlySummerFallRamping(FishRes,t)
 TotalReleaseDefinition(res,t)
     
@@ -188,7 +166,7 @@ LBConstraint lower basin objective function set as constraint
 FishConstraint fish habitat suitability objective function set as constraint;
 
 *This is the control for which flow scenarion is used 
-FlowtoUse(res,t)..     inflow(res,t) =E= low_inflow(res,t);
+FlowtoUse(res,t)..     inflow(res,t) =E= high_inflow(res,t);
 
 
 HPObj..      TotalHP =E= Sum((res,t), powerrate(res)*PR(res,t));
@@ -247,10 +225,7 @@ Model UpperInitUnitsOP
                  AverageFishFlowDefinition,
                  FishReleaseSegments,
                  BaseflowSegmentLimit,
-*                 SpringSegmentLimit,
                  MinimumWinterFishFlow,
-*                 SpringPulseMinimum,
-*                 SpringPulseMaximum,
                  MonthlySummerFallRamping,
                  TotalReleaseDefinition/;
 

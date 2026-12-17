@@ -17,40 +17,74 @@ library(tidyr)
 str_results_raw<- read_xlsx("Hydropower_Results.xlsx", "Storage")
 release_results_raw <- read_xlsx("Hydropower_Results.xlsx", "TotalReleaseResults")
 
+
+
 str_results <- str_results_raw %>%
   pivot_longer(
-    cols = -c(run, Reservoir),
+    cols = -c(run, res),
     names_to = "month",
     values_to = "Storage"
   )
 
 release_results <- release_results_raw %>%
    pivot_longer(
-    cols = -c(Run, Reservoir),
+    cols = -c(run,res),
     names_to = "month",
     values_to = "Release"
   )
 
+str_results_raw_high <-read_xlsx("Hydropower_Results_high.xlsx", "Storage")
+release_results_raw_high <- read_xlsx("Hydropower_Results_high.xlsx", "TotalReleaseResults")
+
+str_results_high <- str_results_raw %>%
+  pivot_longer(
+    cols = -c(run, res),
+    names_to = "month",
+    values_to = "Storage"
+  )
+
+
+
 ```
 ```{r plots}
 #Storage, MaxHP Run
-ggplot(str_results[str_results$run == "HPmax",], aes(x = as.numeric(month), y = Storage/ 1000000, color = Reservoir))+
+ggplot(str_results_high[str_results$run == "HPmax",], aes(x = as.numeric(month), y = Storage/ 1000000, color = res))+
   geom_line()+
   geom_hline(yintercept = c(.193012, .662000, .080046, 3.830076), linetype = "dashed")
 
-ggplot(str_results[str_results$run == "LBmax",], aes(x = as.numeric(month), y = Storage/ 1000000, color = Reservoir))+
+ggplot(str_results_high[str_results$run == "LBmax",], aes(x = as.numeric(month), y = Storage/ 1000000, color = res))+
   geom_line()+
   geom_hline(yintercept = c(.193012, .662000, .080046, 3.830076), linetype = "dashed")
 
-ggplot(str_results[str_results$run == "Fishmax",], aes(x = as.numeric(month), y = Storage/ 1000000, color = Reservoir))+
+ggplot(str_results_high[str_results$run == "Fishmax",], aes(x = as.numeric(month), y = Storage/ 1000000, color = res))+
   geom_line()+
   geom_hline(yintercept = c(.193012, .662000, .080046, 3.830076), linetype = "dashed")
 
-ggplot(str_results[str_results$run == "Mid1",], aes(x = as.numeric(month), y = Storage/ 1000000, color = Reservoir))+
+ggplot(str_results_high[str_results$run == "Mid1",], aes(x = as.numeric(month), y = Storage/ 1000000, color = res))+
   geom_line()+
   geom_hline(yintercept = c(.193012, .662000, .080046, 3.830076), linetype = "dashed")
 
-ggplot(str_results[str_results$run == "Mid2",], aes(x = as.numeric(month), y = Storage/ 1000000, color = Reservoir))+
+ggplot(str_results_high[str_results$run == "Mid2",], aes(x = as.numeric(month), y = Storage/ 1000000, color = res))+
+  geom_line()+
+  geom_hline(yintercept = c(.193012, .662000, .080046, 3.830076), linetype = "dashed")
+
+ggplot(str_results_high[str_results$run == "HPmax",], aes(x = as.numeric(month), y = Storage/ 1000000, color = res))+
+  geom_line()+
+  geom_hline(yintercept = c(.193012, .662000, .080046, 3.830076), linetype = "dashed")
+
+ggplot(str_results_high[str_results$run == "LBmax",], aes(x = as.numeric(month), y = Storage/ 1000000, color = res))+
+  geom_line()+
+  geom_hline(yintercept = c(.193012, .662000, .080046, 3.830076), linetype = "dashed")
+
+ggplot(str_results_high[str_results$run == "Fishmax",], aes(x = as.numeric(month), y = Storage/ 1000000, color = res))+
+  geom_line()+
+  geom_hline(yintercept = c(.193012, .662000, .080046, 3.830076), linetype = "dashed")
+
+ggplot(str_results_high[str_results$run == "Mid1",], aes(x = as.numeric(month), y = Storage/ 1000000, color = res))+
+  geom_line()+
+  geom_hline(yintercept = c(.193012, .662000, .080046, 3.830076), linetype = "dashed")
+
+ggplot(str_results_high[str_results$run == "Mid2",], aes(x = as.numeric(month), y = Storage/ 1000000, color = res))+
   geom_line()+
   geom_hline(yintercept = c(.193012, .662000, .080046, 3.830076), linetype = "dashed")
        
