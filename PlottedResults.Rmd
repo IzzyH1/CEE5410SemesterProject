@@ -25,6 +25,7 @@ str_results <- str_results_raw %>%
     values_to = "Storage"
   )
 
+
 release_results <- release_results_raw %>%
    pivot_longer(
     cols = -c(run,res),
@@ -53,81 +54,90 @@ release_results_high <- release_results_raw_high %>%
 
 release_results_high$Release[is.na(release_results_high$Release)]<-0
 
+minimum_storages <- data.frame(storage = c(.193012, .662000, .080046, 3.830076), reservoir = c("Flaming Gorge", "Navajo", "Blue Mesa", "Lake Powel"))
 
+plotstorages <- function(objective, scenario){
+  
+  if (identical(scenario,str_results)){
+    flow<- "Low"
+  }else{
+    flow <- "High"
+  }
+  
+  if(objective == "HPmax"){
+    label<- "Hydropower"
+  }else if(objective == "LBmax"){
+    label<- "Lower Basin Deliveries"
+  }else if(objective == "Fishmax"){
+    label<- "Fish Habitat Suitability"
+  }else if(objective == "Mid1"){
+    label <- "Pareto Optimal 1"
+  }else
+    label <- "Pareto Optimal 2"
+  
+ggplot(scenario[scenario$run == objective,], aes(x = as.numeric(month), y = Storage/ 1000000, color = res))+
+  
+  geom_line()+
+  
+  scale_y_continuous(name = "Storage (MAF)",
+        sec.axis = sec_axis(~.*1, breaks = minimum_storages$storage,
+        labels = paste0(minimum_storages$reservoir, " min. storage") 
+        ))+
+  geom_hline(yintercept = minimum_storages$storage, linetype = "dashed")+
+  
+  scale_x_continuous(breaks = 1:12, labels = month.abb)+
+
+  
+  labs(title= paste0("Storage in ", flow, " Flow Scenario Maximizing for ", label))
+}
+
+
+plotreleases<- function(objective, scenario){
+  
+  if (identical(scenario,release_results)){
+    flow<- "Low"
+  }else{
+    flow <- "High"
+  }
+  
+  if(objective == "HPmax"){
+    label<- "Hydropower"
+  }else if(objective == "LBmax"){
+    label<- "Lower Basin Deliveries"
+  }else if(objective == "Fishmax"){
+    label<- "Fish Habitat Suitability"
+  }else if(objective == "Mid1"){
+    label <- "Pareto Optimal 1"
+  }else
+    label <- "Pareto Optimal 2"
+  
+ggplot(scenario[scenario$run == objective,], aes(x = as.numeric(month), y = Release / 1000000, color = res))+
+  
+  geom_line()+
+  
+  scale_x_continuous(breaks = 1:12, labels = month.abb)+
+
+  
+  labs(title= paste0("Storage in ", flow, " Flow Scenario Maximizing for ", label),  x = "Month", y = "Release (MAF)")
+}
 ```
 ```{r plots}
-#Storage, MaxHP Run, high
-ggplot(str_results[str_results$run == "HPmax",], aes(x = as.numeric(month), y = Storage/ 1000000, color = res))+
-  geom_line()+
-  geom_hline(yintercept = c(.193012, .662000, .080046, 3.830076), linetype = "dashed")
+possible_str_scenarios <- list(str_results, str_results_high)
+possible_rel_scenarios <- list(release_results, release_results_high)
+possible_objectives <- c("HPmax", "LBmax", "Fishmax", "Mid1", "Mid2")
 
-ggplot(str_results[str_results$run == "LBmax",], aes(x = as.numeric(month), y = Storage/ 1000000, color = res))+
-  geom_line()+
-  geom_hline(yintercept = c(.193012, .662000, .080046, 3.830076), linetype = "dashed")
+for (scenario in possible_str_scenarios) {
+  for (objective in possible_objectives) {
+    p<- plotstorages(objective, scenario)
+    print(p)
+  }
+}
 
-ggplot(str_results[str_results$run == "Fishmax",], aes(x = as.numeric(month), y = Storage/ 1000000, color = res))+
-  geom_line()+
-  geom_hline(yintercept = c(.193012, .662000, .080046, 3.830076), linetype = "dashed")
-
-ggplot(str_results[str_results$run == "Mid1",], aes(x = as.numeric(month), y = Storage/ 1000000, color = res))+
-  geom_line()+
-  geom_hline(yintercept = c(.193012, .662000, .080046, 3.830076), linetype = "dashed")
-
-ggplot(str_results[str_results$run == "Mid2",], aes(x = as.numeric(month), y = Storage/ 1000000, color = res))+
-  geom_line()+
-  geom_hline(yintercept = c(.193012, .662000, .080046, 3.830076), linetype = "dashed")
-
-ggplot(str_results_high[str_results$run == "HPmax",], aes(x = as.numeric(month), y = Storage/ 1000000, color = res))+
-  geom_line()+
-  geom_hline(yintercept = c(.193012, .662000, .080046, 3.830076), linetype = "dashed")
-
-ggplot(str_results_high[str_results$run == "LBmax",], aes(x = as.numeric(month), y = Storage/ 1000000, color = res))+
-  geom_line()+
-  geom_hline(yintercept = c(.193012, .662000, .080046, 3.830076), linetype = "dashed")
-
-ggplot(str_results_high[str_results$run == "Fishmax",], aes(x = as.numeric(month), y = Storage/ 1000000, color = res))+
-  geom_line()+
-  geom_hline(yintercept = c(.193012, .662000, .080046, 3.830076), linetype = "dashed")
-
-ggplot(str_results_high[str_results$run == "Mid1",], aes(x = as.numeric(month), y = Storage/ 1000000, color = res))+
-  geom_line()+
-  geom_hline(yintercept = c(.193012, .662000, .080046, 3.830076), linetype = "dashed")
-
-ggplot(str_results_high[str_results$run == "Mid2",], aes(x = as.numeric(month), y = Storage/ 1000000, color = res))+
-  geom_line()+
-  geom_hline(yintercept = c(.193012, .662000, .080046, 3.830076), linetype = "dashed")
+for (scenario in possible_rel_scenarios) {
+  for (objective in possible_objectives) {
+    p<- plotreleases(objective, scenario)
+    print(p)
+  }
+}
        
 ```
-Release
-```{R release plots}
-ggplot(release_results[release_results$run == "HPmax",], aes(x = as.numeric(month), y = Release, color = res))+
-  geom_line()
-
-ggplot(release_results[release_results$run == "LBmax",], aes(x = as.numeric(month), y = Release, color = res))+
-  geom_line()
-
-ggplot(release_results[release_results$run == "Fishmax",], aes(x = as.numeric(month), y = Release, color = res))+
-  geom_line()
-
-ggplot(release_results[release_results$run == "Mid1",], aes(x = as.numeric(month), y = Release, color = res))+
-  geom_line()
-
-ggplot(release_results[release_results$run == "Mid2",], aes(x = as.numeric(month), y = Release, color = res))+
-  geom_line()
-
-ggplot(release_results_high[release_results$run == "HPmax",], aes(x = as.numeric(month), y = Release, color = res))+
-  geom_line()
-
-ggplot(release_results_high[release_results$run == "LBmax",], aes(x = as.numeric(month), y = Release, color = res))+
-  geom_line()
-
-ggplot(release_results_high[release_results$run == "Fishmax",], aes(x = as.numeric(month), y = Release, color = res))+
-  geom_line()
-
-ggplot(release_results_high[release_results$run == "Mid1",], aes(x = as.numeric(month), y = Release, color = res))+
-  geom_line()
-  
-
-ggplot(release_results_high[release_results$run == "Mid2",], aes(x = as.numeric(month), y = Release, color = res))+
-  geom_line()
- 
